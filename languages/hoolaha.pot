@@ -1,0 +1,543 @@
+# Copyright (C) 2026 
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-28T15:20:36+00:00\n"
+"Project-Id-Version: Hoolaha 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hoolaha\n"
+"X-Domain: hoolaha\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: hoolaha.php:3
+#: src/Admin/class-settings.php:83
+#: src/Admin/class-settings.php:84
+msgid "Hoolaha"
+msgstr ""
+
+#. Description of the plugin
+#: hoolaha.php:4
+msgid "Connect your WordPress site to Hoolaha."
+msgstr ""
+
+#: src/Admin/class-notices.php:49
+msgid "Hoolaha is installed. Connect it to import articles and share posts."
+msgstr ""
+
+#: src/Admin/class-notices.php:49
+msgid "Set up Hoolaha"
+msgstr ""
+
+#: src/Admin/class-notices.php:51
+msgid "Hoolaha no longer accepts your API key, so importing and sharing are paused. Your site works as before."
+msgstr ""
+
+#: src/Admin/class-notices.php:51
+msgid "Reconnect"
+msgstr ""
+
+#: src/Admin/class-settings.php:116
+msgid "API key"
+msgstr ""
+
+#: src/Admin/class-settings.php:117
+msgid "Brand ID"
+msgstr ""
+
+#: src/Admin/class-settings.php:142
+msgid "The brand ID must look like 123e4567-e89b-12d3-a456-426614174000. The previous value was kept."
+msgstr ""
+
+#: src/Admin/class-settings.php:156
+msgid "No published articles were found for this brand ID. Check the ID in Hoolaha."
+msgstr ""
+
+#. translators: %d: number of articles.
+#: src/Admin/class-settings.php:159
+#, php-format
+msgid "Brand found: %d article is ready to import."
+msgid_plural "Brand found: %d articles are ready to import."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/class-settings.php:193
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: src/Admin/class-settings.php:212
+msgid "What is sent to Hoolaha"
+msgstr ""
+
+#: src/Admin/class-settings.php:213
+msgid "Nothing is sent until you save an API key. After that, the plugin talks only to hoolaha.net, and only for the features you use:"
+msgstr ""
+
+#: src/Admin/class-settings.php:214
+msgid "Every request carries your API key."
+msgstr ""
+
+#: src/Admin/class-settings.php:215
+msgid "Importing articles: the brand ID, and the article you pick. Images are downloaded from Hoolaha to your site."
+msgstr ""
+
+#: src/Admin/class-settings.php:216
+msgid "Sharing posts: only for posts you publish with sharing on, the title, excerpt and link of the post (the link contains your site address)."
+msgstr ""
+
+#: src/Admin/class-settings.php:217
+msgid "No tracking and no analytics. Disconnecting stops all calls at once."
+msgstr ""
+
+#. translators: 1: link to the Hoolaha terms, 2: link to the Hoolaha privacy policy.
+#: src/Admin/class-settings.php:222
+#, php-format
+msgid "By saving a key you agree to the %1$s and the %2$s."
+msgstr ""
+
+#: src/Admin/class-settings.php:223
+msgid "Hoolaha terms"
+msgstr ""
+
+#: src/Admin/class-settings.php:224
+msgid "privacy policy"
+msgstr ""
+
+#: src/Admin/class-settings.php:234
+msgid "Set by the HOOLAHA_API_KEY constant in wp-config.php."
+msgstr ""
+
+#: src/Admin/class-settings.php:240
+msgid "Saved. Leave blank to keep."
+msgstr ""
+
+#. translators: %s: link to the Hoolaha API key page.
+#: src/Admin/class-settings.php:244
+#, php-format
+msgid "Create a key with the articlefactory scope to import articles and the publish scope to share posts. %s"
+msgstr ""
+
+#: src/Admin/class-settings.php:245
+msgid "Create an API key"
+msgstr ""
+
+#. translators: %s: link to the Hoolaha article factory page.
+#: src/Admin/class-settings.php:261
+#, php-format
+msgid "The brand whose articles this site imports and whose channels it shares to. %s"
+msgstr ""
+
+#: src/Admin/class-settings.php:262
+msgid "Find the brand ID in Hoolaha (Integration tab)"
+msgstr ""
+
+#: src/Admin/class-settings.php:289
+msgid "Deleting the plugin removes its settings, the API key and the connection data. Your posts, imported articles and media stay."
+msgstr ""
+
+#: src/Admin/class-settings.php:297
+msgid "Disconnected. Nothing is sent to Hoolaha any more."
+msgstr ""
+
+#: src/Admin/class-settings.php:298
+msgid "Connection checked."
+msgstr ""
+
+#: src/Admin/class-settings.php:299
+msgid "The key is set in wp-config.php. Remove HOOLAHA_API_KEY there to disconnect."
+msgstr ""
+
+#: src/Admin/class-settings.php:312
+msgid "Connected"
+msgstr ""
+
+#: src/Admin/class-settings.php:313
+msgid "Invalid or revoked key"
+msgstr ""
+
+#: src/Admin/class-settings.php:314
+msgid "Hoolaha could not be reached"
+msgstr ""
+
+#: src/Admin/class-settings.php:315
+msgid "Not checked yet"
+msgstr ""
+
+#: src/Admin/class-settings.php:317
+msgid "Working"
+msgstr ""
+
+#: src/Admin/class-settings.php:318
+msgid "Refused by Hoolaha. The key may lack the scope."
+msgstr ""
+
+#: src/Admin/class-settings.php:319
+msgid "Unknown"
+msgstr ""
+
+#: src/Admin/class-settings.php:326
+msgid "Connection"
+msgstr ""
+
+#: src/Admin/class-settings.php:328
+msgid "Import articles (scope articlefactory):"
+msgstr ""
+
+#: src/Admin/class-settings.php:329
+msgid "Share posts (scope publish):"
+msgstr ""
+
+#: src/Admin/class-settings.php:331
+msgid "Check again"
+msgstr ""
+
+#: src/Admin/class-settings.php:333
+msgid "Disconnect"
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:23
+msgid "Welcome to Hoolaha"
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:24
+msgid "Import articles written by the Hoolaha article factory as drafts, and share your published posts to your social channels. Hoolaha has a free plan."
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:25
+msgid "Create a free Hoolaha account."
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:26
+msgid "Create an API key. Give it the articlefactory scope to import articles and the publish scope to share posts."
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:27
+msgid "Paste the key and your brand ID below."
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:31
+msgid "Create free Hoolaha account"
+msgstr ""
+
+#: src/Admin/class-welcome-screen.php:33
+msgid "I have an account: create an API key"
+msgstr ""
+
+#: src/Api/class-api-exception.php:108
+msgid "Hoolaha did not accept the API key, or the key lacks the scope this feature needs."
+msgstr ""
+
+#: src/Api/class-api-exception.php:109
+msgid "Hoolaha does not allow this key to do that."
+msgstr ""
+
+#: src/Api/class-api-exception.php:110
+msgid "Hoolaha could not find that item."
+msgstr ""
+
+#: src/Api/class-api-exception.php:111
+msgid "Hoolaha is receiving too many requests. Try again in a minute."
+msgstr ""
+
+#: src/Api/class-api-exception.php:112
+msgid "Your Hoolaha plan limit is reached."
+msgstr ""
+
+#: src/Api/class-api-exception.php:113
+msgid "Hoolaha reports a conflict with an earlier request."
+msgstr ""
+
+#: src/Api/class-api-exception.php:114
+msgid "Hoolaha rejected the request."
+msgstr ""
+
+#: src/Api/class-api-exception.php:115
+msgid "Hoolaha sent a response the plugin does not understand."
+msgstr ""
+
+#: src/Api/class-api-exception.php:116
+msgid "Hoolaha could not be reached. Try again later."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:43
+#: src/Import/class-articles-screen.php:99
+msgid "Hoolaha articles"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:50
+#: src/Import/class-articles-screen.php:96
+msgid "You are not allowed to import articles."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:59
+msgid "Connect Hoolaha with an article factory key first."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:62
+msgid "That article is not valid."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:114
+msgid "Add your Hoolaha brand ID in the settings to see your articles."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:115
+msgid "Connect Hoolaha with a key that has the article factory scope to see your articles."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:117
+#: src/Import/class-articles-screen.php:126
+msgid "Open Hoolaha settings"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:134
+msgid "No articles were found for this brand ID. Check the ID, or write an article in Hoolaha first."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:134
+msgid "Open the article factory"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:139
+msgid "Title"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:139
+#: src/Import/class-import-settings.php:139
+msgid "Published"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:139
+msgid "Status"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:139
+msgid "Action"
+msgstr ""
+
+#. translators: 1: monthly article limit, 2: date the limit resets.
+#: src/Import/class-articles-screen.php:165
+#, php-format
+msgid "You have used all %1$d articles of your monthly Hoolaha quota. No new articles are written until %2$s. You can still import the ones below."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:170
+msgid "See plans on Hoolaha"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:193
+msgid "Not imported"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:195
+msgid "Newer version available"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:197
+msgid "Imported"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:201
+msgid "Edit imported post"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:210
+msgid "Import newer version as a new draft"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:210
+msgid "Import"
+msgstr ""
+
+#: src/Import/class-import-settings.php:41
+msgid "Article import"
+msgstr ""
+
+#: src/Import/class-import-settings.php:43
+msgid "Post status"
+msgstr ""
+
+#: src/Import/class-import-settings.php:44
+msgid "Author"
+msgstr ""
+
+#: src/Import/class-import-settings.php:45
+msgid "Category"
+msgstr ""
+
+#: src/Import/class-import-settings.php:46
+msgid "Tags"
+msgstr ""
+
+#: src/Import/class-import-settings.php:47
+msgid "AI disclosure"
+msgstr ""
+
+#: src/Import/class-import-settings.php:48
+msgid "Disclosure text"
+msgstr ""
+
+#: src/Import/class-import-settings.php:49
+msgid "Disclosure position"
+msgstr ""
+
+#: src/Import/class-import-settings.php:67
+msgid "This article was written with the help of AI."
+msgstr ""
+
+#: src/Import/class-import-settings.php:137
+msgid "Draft"
+msgstr ""
+
+#: src/Import/class-import-settings.php:138
+msgid "Pending review"
+msgstr ""
+
+#: src/Import/class-import-settings.php:144
+msgid "Imported articles are drafts unless you choose otherwise here."
+msgstr ""
+
+#: src/Import/class-import-settings.php:151
+msgid "The user who imports"
+msgstr ""
+
+#: src/Import/class-import-settings.php:161
+msgid "Site default"
+msgstr ""
+
+#: src/Import/class-import-settings.php:168
+msgid "Separate tags with commas."
+msgstr ""
+
+#: src/Import/class-import-settings.php:172
+msgid "Add a disclosure to imported articles"
+msgstr ""
+
+#: src/Import/class-import-settings.php:179
+msgid "Top of the article"
+msgstr ""
+
+#: src/Import/class-import-settings.php:180
+msgid "Bottom of the article"
+msgstr ""
+
+#: src/Import/class-importer.php:80
+msgid "The brand ID or the article is not valid."
+msgstr ""
+
+#: src/Share/class-share-job.php:81
+msgid "Hoolaha is not connected for sharing."
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:52
+msgid "Share with Hoolaha"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:76
+msgid "Share when published"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:88
+msgid "Caption (optional)"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:91
+msgid "Replaces the title and excerpt. The link is always added."
+msgstr ""
+
+#. translators: 1: channel name such as LinkedIn, 2: outcome such as Posted.
+#: src/Share/class-share-meta-box.php:114
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:122
+msgid "Share again"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:122
+msgid "Retry"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:175
+msgid "Waiting to share"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:176
+msgid "Retrying soon"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:177
+msgid "Queued at Hoolaha"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:178
+msgid "Shared"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:179
+msgid "Shared to some channels"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:180
+msgid "Sharing failed"
+msgstr ""
+
+#. translators: %s: the post ID on the social network.
+#: src/Share/class-share-meta-box.php:193
+#, php-format
+msgid "Posted (ID %s)"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:195
+msgid "Posted"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:199
+msgid "Skipped, not included in your Hoolaha plan"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:200
+msgid "Skipped, not supported"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:201
+msgid "Skipped, channel not connected"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:204
+msgid "Failed"
+msgstr ""
+
+#: src/Share/class-share-retry.php:36
+msgid "You are not allowed to share this post."
+msgstr ""
+
+#: src/Share/class-share-settings.php:65
+msgid "Share posts"
+msgstr ""
+
+#: src/Share/class-share-settings.php:66
+msgid "Default channels"
+msgstr ""
+
+#: src/Share/class-share-settings.php:134
+msgid "Connect Hoolaha with a key that has the publish scope to share posts."
+msgstr ""
+
+#: src/Share/class-share-settings.php:146
+msgid "No channel is connected for this brand yet."
+msgstr ""
+
+#: src/Share/class-share-settings.php:148
+msgid "Connect a channel on Hoolaha"
+msgstr ""
+
+#: src/Share/class-share-settings.php:163
+msgid "New posts are shared to these channels when they are first published. Leave all unchecked to turn sharing off."
+msgstr ""
