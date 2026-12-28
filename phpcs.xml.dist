@@ -4,6 +4,8 @@
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/.agents/*</exclude-pattern>
 	<exclude-pattern>/.claude/*</exclude-pattern>
+	<!-- Laws are PSR-12 test harness code, not plugin code. -->
+	<exclude-pattern>/laws/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg value="ps"/>
@@ -32,23 +34,29 @@
 	<!-- Tests follow PSR-4 file names and need no doc blocks on every method. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>/tests/*</exclude-pattern>
+		<exclude-pattern>/laws/*</exclude-pattern>
 	</rule>
 	<rule ref="Squiz.Commenting">
 		<exclude-pattern>/tests/*</exclude-pattern>
+		<exclude-pattern>/laws/*</exclude-pattern>
 	</rule>
 	<rule ref="Generic.Commenting.DocComment">
 		<exclude-pattern>/tests/*</exclude-pattern>
+		<exclude-pattern>/laws/*</exclude-pattern>
 	</rule>
 
 	<!-- Tests stub WordPress and use plain PHP helpers. -->
 	<rule ref="WordPress.WP.AlternativeFunctions">
 		<exclude-pattern>/tests/*</exclude-pattern>
+		<exclude-pattern>/laws/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.PHP.NoSilencedErrors">
 		<exclude-pattern>/tests/*</exclude-pattern>
+		<exclude-pattern>/laws/*</exclude-pattern>
 	</rule>
 	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
 		<exclude-pattern>/tests/*</exclude-pattern>
+		<exclude-pattern>/laws/*</exclude-pattern>
 	</rule>
 
 	<!-- Line scanner: the loops test the line count and a regex on purpose. -->

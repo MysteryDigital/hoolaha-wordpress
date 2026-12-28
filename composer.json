@@ -17,7 +17,7 @@
 		"brain/monkey": "^2.8"
 	},
 	"autoload-dev": {
-		"psr-4": { "Hoolaha\\Tests\\": "tests/" }
+		"psr-4": { "Hoolaha\\Tests\\": "tests/", "Laws\\": "laws/" }
 	},
 	"config": {
 		"optimize-autoloader": true,
@@ -29,6 +29,7 @@
 	"scripts": {
 		"lint": "phpcs",
 		"analyse": "phpstan analyse --memory-limit=1G",
-		"test": "phpunit"
+		"test": "phpunit",
+		"laws": "phpunit -c phpunit.laws.xml.dist"
 	}
 }
