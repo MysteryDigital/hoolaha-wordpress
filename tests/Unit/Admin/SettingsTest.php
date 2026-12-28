@@ -197,4 +197,20 @@ final class SettingsTest extends TestCase {
 		$this->settings()->register_settings();
 		$this->addToAssertionCount( 1 );
 	}
+
+	public function test_the_key_is_registered_without_a_default(): void {
+		// Core re-adds an option whose value equals its registered default; that would autoload the secret (E1).
+		$registered = array();
+		Functions\when( 'register_setting' )->alias(
+			static function ( string $group, string $option, array $args ) use ( &$registered ): void {
+				$registered[ $option ] = $args;
+			}
+		);
+		Functions\when( 'add_settings_section' )->justReturn();
+		Functions\when( 'add_settings_field' )->justReturn();
+		$this->settings()->register_settings();
+
+		$this->assertArrayHasKey( 'hoolaha_api_key', $registered );
+		$this->assertArrayNotHasKey( 'default', $registered['hoolaha_api_key'] );
+	}
 }
