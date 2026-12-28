@@ -16,3 +16,5 @@ Dockerfile
 .dockerignore
 justfile
 .codacy.yml
+.phpunit.result.cache
+phpunit.xml.dist

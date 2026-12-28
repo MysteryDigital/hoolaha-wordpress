@@ -3,3 +3,4 @@
 *.zip
 .phpcs.cache
 /.claude/worktrees/
+.phpunit.result.cache
