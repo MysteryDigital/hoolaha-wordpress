@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T18:20:16+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:04:39+00:00\n"
 "Project-Id-Version: Hoolaha 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hoolaha\n"
 "X-Domain: hoolaha\n"
@@ -18,8 +18,8 @@ msgstr ""
 #: hoolaha.php:3
 #: src/Admin/class-privacy-policy.php:27
 #: src/Admin/class-privacy-policy.php:41
-#: src/Admin/class-settings.php:83
-#: src/Admin/class-settings.php:84
+#: src/Admin/class-settings.php:85
+#: src/Admin/class-settings.php:86
 #: src/Admin/class-site-health.php:50
 msgid "Hoolaha"
 msgstr ""
@@ -29,47 +29,530 @@ msgstr ""
 msgid "Connect your WordPress site to Hoolaha."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:26
-#: src/Activity/class-log-screen.php:34
+#. translators: 1: how many times, 2: the usual explanation.
+#: src/Activity/class-diagnostics.php:130
+#, php-format
+msgid "This was logged %1$d time in the last 24 hours. %2$s"
+msgid_plural "This was logged %1$d times in the last 24 hours. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: what failed, 2: the likely cause, 3: what to do.
+#: src/Activity/class-explain.php:56
+#, php-format
+msgid "%1$s: %2$s. %3$s"
+msgstr ""
+
+#: src/Activity/class-explain.php:66
+msgid "Problem"
+msgstr ""
+
+#: src/Activity/class-explain.php:67
+msgid "Warning"
+msgstr ""
+
+#: src/Activity/class-explain.php:68
+msgid "OK"
+msgstr ""
+
+#: src/Activity/class-explain.php:92
+msgid "Hoolaha does not accept your connection key"
+msgstr ""
+
+#: src/Activity/class-explain.php:93
+msgid "The key was most likely deleted or replaced in Hoolaha, copied with a mistake, or it does not allow this feature."
+msgstr ""
+
+#: src/Activity/class-explain.php:94
+msgid "Create a new key at hoolaha.net, paste it under Settings > Hoolaha in WordPress and press Save."
+msgstr ""
+
+#: src/Activity/class-explain.php:95
+msgid "Hoolaha did not accept the connection key"
+msgstr ""
+
+#: src/Activity/class-explain.php:99
+#: src/Activity/class-explain.php:102
+msgid "Hoolaha does not allow this account to do that"
+msgstr ""
+
+#: src/Activity/class-explain.php:100
+msgid "The Hoolaha account is most likely paused or suspended."
+msgstr ""
+
+#: src/Activity/class-explain.php:101
+msgid "Sign in at hoolaha.net and check the account, or contact Hoolaha support."
+msgstr ""
+
+#: src/Activity/class-explain.php:106
+msgid "Hoolaha could not find what the plugin asked for"
+msgstr ""
+
+#: src/Activity/class-explain.php:107
+msgid "The article was most likely removed or renamed in Hoolaha after the list was loaded."
+msgstr ""
+
+#: src/Activity/class-explain.php:108
+msgid "Open Posts > Hoolaha articles to refresh the list and try again."
+msgstr ""
+
+#: src/Activity/class-explain.php:109
+msgid "Hoolaha no longer has that item"
+msgstr ""
+
+#: src/Activity/class-explain.php:113
+#: src/Activity/class-explain.php:116
+msgid "Hoolaha asked this site to slow down"
+msgstr ""
+
+#: src/Activity/class-explain.php:114
+msgid "Too many requests were sent in a short time, for example by several people at once or by a busy server."
+msgstr ""
+
+#: src/Activity/class-explain.php:115
+msgid "Wait a few minutes and try again. Nothing else is needed."
+msgstr ""
+
+#: src/Activity/class-explain.php:120
+msgid "Your Hoolaha plan limit is used up"
+msgstr ""
+
+#: src/Activity/class-explain.php:121
+msgid "Your Hoolaha plan includes a fixed number of articles or posts, and that number has been reached."
+msgstr ""
+
+#: src/Activity/class-explain.php:122
+msgid "Wait for the limit to reset, or upgrade your plan at hoolaha.net."
+msgstr ""
+
+#: src/Activity/class-explain.php:123
+msgid "the limit of your Hoolaha plan is used up"
+msgstr ""
+
+#: src/Activity/class-explain.php:127
+msgid "Hoolaha saw a clashing request"
+msgstr ""
+
+#: src/Activity/class-explain.php:128
+msgid "A similar request was sent earlier with different content, usually because a post was changed while it was being shared."
+msgstr ""
+
+#: src/Activity/class-explain.php:129
+msgid "Press Retry on the post. If it happens again, send the bug report to support."
+msgstr ""
+
+#: src/Activity/class-explain.php:130
+msgid "Hoolaha saw a clashing earlier request"
+msgstr ""
+
+#: src/Activity/class-explain.php:134
+msgid "This site cannot reach Hoolaha"
+msgstr ""
+
+#: src/Activity/class-explain.php:135
+msgid "Hoolaha may be down for a short time, or your hosting or a security plugin may be blocking the connection."
+msgstr ""
+
+#: src/Activity/class-explain.php:136
+msgid "Wait a few minutes. If it keeps happening, ask your host to allow outgoing connections to hoolaha.net."
+msgstr ""
+
+#: src/Activity/class-explain.php:137
+#: src/Admin/class-settings.php:317
+msgid "Hoolaha could not be reached"
+msgstr ""
+
+#: src/Activity/class-explain.php:141
+msgid "Hoolaha sent an answer the plugin cannot read"
+msgstr ""
+
+#: src/Activity/class-explain.php:142
+msgid "A security plugin, a proxy or a short problem at Hoolaha most likely changed the answer on its way."
+msgstr ""
+
+#: src/Activity/class-explain.php:143
+msgid "Try again in a few minutes. If it keeps happening, send the bug report to support."
+msgstr ""
+
+#: src/Activity/class-explain.php:144
+msgid "Hoolaha sent an answer the plugin could not read"
+msgstr ""
+
+#: src/Activity/class-explain.php:148
+#: src/Activity/class-explain.php:151
+msgid "Hoolaha refused the request"
+msgstr ""
+
+#: src/Activity/class-explain.php:149
+msgid "Hoolaha did not accept what was sent, for example because the brand ID is wrong."
+msgstr ""
+
+#: src/Activity/class-explain.php:150
+msgid "Check the brand ID under Settings > Hoolaha and try again."
+msgstr ""
+
+#: src/Activity/class-explain.php:155
+msgid "Something went wrong"
+msgstr ""
+
+#: src/Activity/class-explain.php:156
+msgid "The plugin hit a problem it does not recognise."
+msgstr ""
+
+#: src/Activity/class-explain.php:157
+msgid "Try again. If it keeps happening, send the bug report to support."
+msgstr ""
+
+#: src/Activity/class-explain.php:158
+msgid "something went wrong"
+msgstr ""
+
+#: src/Activity/class-explain.php:163
+msgid "Hoolaha is not connected yet"
+msgstr ""
+
+#: src/Activity/class-explain.php:164
+msgid "No connection key is saved on this site, so nothing is imported or shared."
+msgstr ""
+
+#: src/Activity/class-explain.php:165
+msgid "Create a key at hoolaha.net and paste it under Settings > Hoolaha."
+msgstr ""
+
+#: src/Activity/class-explain.php:166
+msgid "this site is not connected to Hoolaha"
+msgstr ""
+
+#: src/Activity/class-explain.php:170
+msgid "The key cannot import articles"
+msgstr ""
+
+#: src/Activity/class-explain.php:171
+msgid "The key was created without permission to read articles."
+msgstr ""
+
+#: src/Activity/class-explain.php:172
+msgid "Create a new key at hoolaha.net that allows articles and save it under Settings > Hoolaha."
+msgstr ""
+
+#: src/Activity/class-explain.php:173
+msgid "the key does not allow importing articles"
+msgstr ""
+
+#: src/Activity/class-explain.php:177
+msgid "The key cannot share posts"
+msgstr ""
+
+#: src/Activity/class-explain.php:178
+msgid "The key was created without permission to publish posts."
+msgstr ""
+
+#: src/Activity/class-explain.php:179
+msgid "Create a new key at hoolaha.net that allows publishing and save it under Settings > Hoolaha."
+msgstr ""
+
+#: src/Activity/class-explain.php:180
+msgid "the key does not allow sharing posts"
+msgstr ""
+
+#: src/Activity/class-explain.php:184
+msgid "No brand is chosen"
+msgstr ""
+
+#: src/Activity/class-explain.php:185
+msgid "Hoolaha needs to know which brand to import from and share to, and no brand ID is saved."
+msgstr ""
+
+#: src/Activity/class-explain.php:186
+msgid "Paste your brand ID under Settings > Hoolaha and press Save."
+msgstr ""
+
+#: src/Activity/class-explain.php:187
+msgid "no brand ID is saved"
+msgstr ""
+
+#: src/Activity/class-explain.php:191
+msgid "A social channel was disconnected"
+msgstr ""
+
+#: src/Activity/class-explain.php:192
+msgid "The channel was disconnected in Hoolaha after you chose it, or its login expired."
+msgstr ""
+
+#: src/Activity/class-explain.php:193
+msgid "Reconnect it at hoolaha.net, then press Retry."
+msgstr ""
+
+#: src/Activity/class-explain.php:194
+msgid "the channel was disconnected in Hoolaha"
+msgstr ""
+
+#: src/Activity/class-explain.php:198
+msgid "Hoolaha skipped a channel"
+msgstr ""
+
+#: src/Activity/class-explain.php:199
+msgid "The channel is most likely not included in your Hoolaha plan, or it is not supported yet."
+msgstr ""
+
+#: src/Activity/class-explain.php:200
+msgid "Check your plan and your connected channels at hoolaha.net."
+msgstr ""
+
+#: src/Activity/class-explain.php:201
+msgid "Hoolaha skipped the channel"
+msgstr ""
+
+#: src/Activity/class-explain.php:205
+msgid "A social network did not accept the post"
+msgstr ""
+
+#: src/Activity/class-explain.php:206
+msgid "The network refused the post, for example because it was too long, or the login of the channel expired."
+msgstr ""
+
+#: src/Activity/class-explain.php:207
+msgid "Check the channel at hoolaha.net, then press Retry on the post."
+msgstr ""
+
+#: src/Activity/class-explain.php:208
+msgid "the channel did not accept the post"
+msgstr ""
+
+#: src/Activity/class-explain.php:212
+msgid "The sharing limit is reached"
+msgstr ""
+
+#: src/Activity/class-explain.php:213
+msgid "Your Hoolaha plan allows a fixed number of shared posts, and it is used up for now."
+msgstr ""
+
+#: src/Activity/class-explain.php:214
+msgid "Wait for the limit to reset or upgrade your plan at hoolaha.net, then press Retry."
+msgstr ""
+
+#: src/Activity/class-explain.php:215
+msgid "the sharing limit of your plan is reached"
+msgstr ""
+
+#: src/Activity/class-explain.php:219
+msgid "A post can no longer be shared"
+msgstr ""
+
+#: src/Activity/class-explain.php:220
+msgid "The post was changed after sharing was queued, for example unpublished, made private, or sharing was switched off for it."
+msgstr ""
+
+#: src/Activity/class-explain.php:221
+msgid "Publish the post again or switch sharing back on in the Hoolaha box of the post."
+msgstr ""
+
+#: src/Activity/class-explain.php:222
+msgid "the post can no longer be shared"
+msgstr ""
+
+#: src/Activity/class-explain.php:226
+msgid "A share is waiting for your approval"
+msgstr ""
+
+#: src/Activity/class-explain.php:227
+msgid "This site is set to ask for approval before posts go to social channels."
+msgstr ""
+
+#: src/Activity/class-explain.php:228
+msgid "Open the post and press Approve and share."
+msgstr ""
+
+#: src/Activity/class-explain.php:229
+msgid "it is waiting for your approval"
+msgstr ""
+
+#: src/Activity/class-explain.php:233
+msgid "A cover image could not be added"
+msgstr ""
+
+#: src/Activity/class-explain.php:234
+msgid "The image address was refused or not reachable, or the file was too big or not a picture."
+msgstr ""
+
+#: src/Activity/class-explain.php:235
+msgid "The post was still created. Add a featured image yourself from the media library."
+msgstr ""
+
+#: src/Activity/class-explain.php:236
+msgid "its cover image could not be added"
+msgstr ""
+
+#: src/Activity/class-explain.php:240
+msgid "WordPress could not save a post"
+msgstr ""
+
+#: src/Activity/class-explain.php:241
+msgid "WordPress refused to create the post, often because the database is full or another plugin stopped it."
+msgstr ""
+
+#: src/Activity/class-explain.php:242
+msgid "Ask your host to check the free space of the database, then try again."
+msgstr ""
+
+#: src/Activity/class-explain.php:243
+msgid "WordPress could not save the post"
+msgstr ""
+
+#: src/Activity/class-explain.php:248
+msgid "WordPress background tasks are turned off"
+msgstr ""
+
+#: src/Activity/class-explain.php:249
+msgid "This site has DISABLE_WP_CRON switched on, so shares and automatic imports only run if a real cron job on your server calls wp-cron.php."
+msgstr ""
+
+#: src/Activity/class-explain.php:250
+msgid "Ask your host to run wp-cron.php every few minutes, or remove that setting from wp-config.php."
+msgstr ""
+
+#: src/Activity/class-explain.php:251
+msgid "background tasks are turned off"
+msgstr ""
+
+#: src/Activity/class-explain.php:255
+msgid "Hoolaha tasks are running late"
+msgstr ""
+
+#: src/Activity/class-explain.php:256
+msgid "A task should have started more than 15 minutes ago. WordPress only runs tasks when someone visits the site or a real cron job calls it."
+msgstr ""
+
+#: src/Activity/class-explain.php:257
+msgid "Visit the front page of your site. If tasks stay late, ask your host to run wp-cron.php every few minutes."
+msgstr ""
+
+#: src/Activity/class-explain.php:258
+msgid "background tasks are running late"
+msgstr ""
+
+#: src/Activity/class-explain.php:262
+msgid "A share has been waiting for hours"
+msgstr ""
+
+#: src/Activity/class-explain.php:263
+msgid "The background task that sends the share never ran, usually because background tasks are off or blocked."
+msgstr ""
+
+#: src/Activity/class-explain.php:264
+msgid "Open the post and press Retry. If it stays stuck, check that WordPress background tasks run."
+msgstr ""
+
+#: src/Activity/class-explain.php:265
+msgid "it has been waiting for hours"
+msgstr ""
+
+#: src/Activity/class-explain.php:269
+msgid "This site blocks outgoing connections"
+msgstr ""
+
+#: src/Activity/class-explain.php:270
+msgid "A setting in wp-config.php (WP_HTTP_BLOCK_EXTERNAL) stops WordPress from calling other sites, and hoolaha.net is not on the allowed list."
+msgstr ""
+
+#: src/Activity/class-explain.php:271
+msgid "Add hoolaha.net to WP_ACCESSIBLE_HOSTS in wp-config.php, or ask your host to do it."
+msgstr ""
+
+#: src/Activity/class-explain.php:272
+msgid "this site blocks connections to Hoolaha"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:44
+#: src/Activity/class-log-screen.php:63
 msgid "Hoolaha activity"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:32
-#: src/Admin/class-settings.php:193
+#: src/Activity/class-log-screen.php:50
+#: src/Activity/class-log-screen.php:61
+#: src/Admin/class-settings.php:195
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:38
-msgid "Nothing has been imported or shared yet. Imports and shares appear here."
+#: src/Activity/class-log-screen.php:66
+msgid "The log was cleared."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:42
-msgid "The latest imports and shares, newest first."
+#: src/Activity/class-log-screen.php:80
+msgid "Hoolaha health"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:43
-msgid "Hoolaha imports and shares"
+#: src/Activity/class-log-screen.php:83
+msgid "Everything looks fine. No problem was found."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:43
-msgid "When"
+#. translators: %d: number of findings.
+#: src/Activity/class-log-screen.php:86
+#, php-format
+msgid "%d thing needs your attention."
+msgid_plural "%d things need your attention."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Activity/class-log-screen.php:89
+msgid "Problem code:"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:43
-msgid "Type"
+#: src/Activity/class-log-screen.php:90
+msgid "Why this happens"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:43
+#: src/Activity/class-log-screen.php:91
+msgid "What to do"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:102
+#: src/Activity/class-log-screen.php:107
 msgid "What happened"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:47
-#: src/Import/class-articles-screen.php:407
-msgid "Import"
+#: src/Activity/class-log-screen.php:104
+msgid "Nothing has been imported or shared yet. Imports and shares appear here."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:47
-msgid "Share"
+#: src/Activity/class-log-screen.php:107
+msgid "Hoolaha imports and shares"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:107
+msgid "When"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:107
+msgid "Result"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:107
+msgid "Problem code"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:120
+msgid "Bug report"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:120
+msgid "Show the bug report for support"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:121
+msgid "The report lists the versions of WordPress and PHP, the state of the connection, your non-secret Hoolaha settings, the Hoolaha tasks that are scheduled, the folder names of your active plugins, the problems found above and the latest log lines. It never contains your API key, email addresses or your site address. Nothing is sent anywhere. It is only text on this page."
+msgstr ""
+
+#: src/Activity/class-log-screen.php:122
+msgid "Bug report text"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:124
+msgid "If support asks for it, click the box, copy all the text and paste it into your message to support."
+msgstr ""
+
+#: src/Activity/class-log-screen.php:132
+msgid "Clear log"
 msgstr ""
 
 #: src/Admin/class-notices.php:49
@@ -108,161 +591,173 @@ msgstr ""
 msgid "How Hoolaha handles this data: %s"
 msgstr ""
 
-#: src/Admin/class-settings.php:116
+#: src/Admin/class-settings.php:118
 #: src/Admin/class-site-health.php:73
 msgid "API key"
 msgstr ""
 
-#: src/Admin/class-settings.php:117
+#: src/Admin/class-settings.php:119
 #: src/Admin/class-site-health.php:57
 msgid "Brand ID"
 msgstr ""
 
-#: src/Admin/class-settings.php:142
+#: src/Admin/class-settings.php:144
 msgid "The brand ID must look like 123e4567-e89b-12d3-a456-426614174000. The previous value was kept."
 msgstr ""
 
-#: src/Admin/class-settings.php:156
+#: src/Admin/class-settings.php:158
 msgid "No published articles were found for this brand ID. Check the ID in Hoolaha."
 msgstr ""
 
 #. translators: %d: number of articles.
-#: src/Admin/class-settings.php:159
+#: src/Admin/class-settings.php:161
 #, php-format
 msgid "Brand found: %d article is ready to import."
 msgid_plural "Brand found: %d articles are ready to import."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/class-settings.php:212
+#: src/Admin/class-settings.php:214
 msgid "What is sent to Hoolaha"
 msgstr ""
 
-#: src/Admin/class-settings.php:213
+#: src/Admin/class-settings.php:215
 msgid "Nothing is sent until you save an API key. After that, the plugin talks only to hoolaha.net, and only for the features you use:"
 msgstr ""
 
-#: src/Admin/class-settings.php:214
+#: src/Admin/class-settings.php:216
 msgid "Every request carries your API key."
 msgstr ""
 
-#: src/Admin/class-settings.php:215
+#: src/Admin/class-settings.php:217
 msgid "Importing articles: the brand ID, and the article you pick. Cover images are downloaded to your site from Hoolaha or, for stock covers, from Pexels (images.pexels.com)."
 msgstr ""
 
-#: src/Admin/class-settings.php:216
+#: src/Admin/class-settings.php:218
 msgid "Sharing posts: only for posts you publish with sharing on, the title, excerpt and link of the post (the link contains your site address)."
 msgstr ""
 
-#: src/Admin/class-settings.php:217
+#: src/Admin/class-settings.php:219
 msgid "No tracking and no analytics. Disconnecting stops all calls at once."
 msgstr ""
 
 #. translators: 1: link to the Hoolaha terms, 2: link to the Hoolaha privacy policy.
-#: src/Admin/class-settings.php:222
+#: src/Admin/class-settings.php:224
 #, php-format
 msgid "By saving a key you agree to the %1$s and the %2$s."
 msgstr ""
 
-#: src/Admin/class-settings.php:223
+#: src/Admin/class-settings.php:225
 msgid "Hoolaha terms"
 msgstr ""
 
-#: src/Admin/class-settings.php:224
+#: src/Admin/class-settings.php:226
 msgid "privacy policy"
 msgstr ""
 
-#: src/Admin/class-settings.php:234
+#: src/Admin/class-settings.php:236
 msgid "Set by the HOOLAHA_API_KEY constant in wp-config.php."
 msgstr ""
 
-#: src/Admin/class-settings.php:240
+#: src/Admin/class-settings.php:242
 msgid "Saved. Leave blank to keep."
 msgstr ""
 
 #. translators: %s: link to the Hoolaha API key page.
-#: src/Admin/class-settings.php:244
+#: src/Admin/class-settings.php:246
 #, php-format
 msgid "Create a key with the articlefactory scope to import articles and the publish scope to share posts. %s"
 msgstr ""
 
-#: src/Admin/class-settings.php:245
+#: src/Admin/class-settings.php:247
 msgid "Create an API key"
 msgstr ""
 
 #. translators: %s: link to the Hoolaha article factory page.
-#: src/Admin/class-settings.php:261
+#: src/Admin/class-settings.php:263
 #, php-format
 msgid "The brand whose articles this site imports and whose channels it shares to. %s"
 msgstr ""
 
-#: src/Admin/class-settings.php:262
+#: src/Admin/class-settings.php:264
 msgid "Find the brand ID in Hoolaha (Integration tab)"
 msgstr ""
 
-#: src/Admin/class-settings.php:289
+#: src/Admin/class-settings.php:292
 msgid "Deleting the plugin removes its settings, the API key and the connection data. Your posts, imported articles and media stay."
 msgstr ""
 
-#: src/Admin/class-settings.php:297
+#: src/Admin/class-settings.php:300
 msgid "Disconnected. Nothing is sent to Hoolaha any more."
 msgstr ""
 
-#: src/Admin/class-settings.php:298
+#: src/Admin/class-settings.php:301
 msgid "Connection checked."
 msgstr ""
 
-#: src/Admin/class-settings.php:299
+#: src/Admin/class-settings.php:302
 msgid "The key is set in wp-config.php. Remove HOOLAHA_API_KEY there to disconnect."
 msgstr ""
 
-#: src/Admin/class-settings.php:312
+#: src/Admin/class-settings.php:315
 msgid "Connected"
 msgstr ""
 
-#: src/Admin/class-settings.php:313
+#: src/Admin/class-settings.php:316
 msgid "Invalid or revoked key"
 msgstr ""
 
-#: src/Admin/class-settings.php:314
-msgid "Hoolaha could not be reached"
-msgstr ""
-
-#: src/Admin/class-settings.php:315
+#: src/Admin/class-settings.php:318
 msgid "Not checked yet"
 msgstr ""
 
-#: src/Admin/class-settings.php:317
+#: src/Admin/class-settings.php:320
 msgid "Working"
 msgstr ""
 
-#: src/Admin/class-settings.php:318
+#: src/Admin/class-settings.php:321
 msgid "Refused by Hoolaha. The key may lack the scope."
 msgstr ""
 
-#: src/Admin/class-settings.php:319
+#: src/Admin/class-settings.php:322
 msgid "Unknown"
 msgstr ""
 
-#: src/Admin/class-settings.php:326
+#: src/Admin/class-settings.php:329
 #: src/Admin/class-site-health.php:53
 msgid "Connection"
 msgstr ""
 
-#: src/Admin/class-settings.php:328
+#: src/Admin/class-settings.php:331
 msgid "Import articles (scope articlefactory):"
 msgstr ""
 
-#: src/Admin/class-settings.php:329
+#: src/Admin/class-settings.php:332
 msgid "Share posts (scope publish):"
 msgstr ""
 
-#: src/Admin/class-settings.php:331
+#: src/Admin/class-settings.php:334
 msgid "Check again"
 msgstr ""
 
-#: src/Admin/class-settings.php:333
+#: src/Admin/class-settings.php:336
 msgid "Disconnect"
+msgstr ""
+
+#: src/Admin/class-settings.php:343
+msgid "Hoolaha health: everything looks fine."
+msgstr ""
+
+#. translators: %d: number of findings.
+#: src/Admin/class-settings.php:346
+#, php-format
+msgid "Hoolaha health: %d thing needs your attention."
+msgid_plural "Hoolaha health: %d things need your attention."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/class-settings.php:348
+msgid "See details and the log"
 msgstr ""
 
 #: src/Admin/class-site-health.php:45
@@ -543,10 +1038,12 @@ msgstr ""
 msgid "Import newer version as a new draft"
 msgstr ""
 
-#. translators: %s: short error code such as unreachable.
+#: src/Import/class-articles-screen.php:407
+msgid "Import"
+msgstr ""
+
 #: src/Import/class-auto-import.php:81
-#, php-format
-msgid "Automatic import stopped: %s."
+msgid "Automatic import stopped"
 msgstr ""
 
 #: src/Import/class-import-settings.php:41
@@ -633,58 +1130,94 @@ msgstr ""
 msgid "New articles are imported as drafts, at most 5 an hour, whatever the post status above. Nothing is published for you."
 msgstr ""
 
-#: src/Import/class-importer.php:125
+#: src/Import/class-importer.php:126
 msgid "The brand ID or the article is not valid."
 msgstr ""
 
-#: src/Import/class-importer.php:133
+#: src/Import/class-importer.php:134
 msgid "This article is being imported. Reload in a moment."
 msgstr ""
 
 #. translators: %s: article slug.
-#: src/Import/class-importer.php:163
+#: src/Import/class-importer.php:164
 #, php-format
-msgid "Import of \"%s\" failed: Hoolaha could not deliver the article."
+msgid "Importing the article \"%s\" failed"
 msgstr ""
 
-#. translators: %s: article slug.
-#: src/Import/class-importer.php:218
+#. translators: %s: article title.
+#: src/Import/class-importer.php:219
 #, php-format
-msgid "Import of \"%s\" failed: WordPress could not save the post."
+msgid "Importing \"%s\" failed"
 msgstr ""
 
 #. translators: 1: article title, 2: post status.
-#: src/Import/class-importer.php:249
+#: src/Import/class-importer.php:253
+#, php-format
+msgid "Imported \"%1$s\" as %2$s"
+msgstr ""
+
+#. translators: 1: article title, 2: post status.
+#: src/Import/class-importer.php:255
 #, php-format
 msgid "Imported \"%1$s\" as %2$s."
 msgstr ""
 
-#: src/Share/class-share-approval.php:37
+#: src/Share/class-share-approval.php:38
 msgid "You are not allowed to approve this share."
 msgstr ""
 
-#. translators: %d: WordPress post ID.
-#: src/Share/class-share-approval.php:66
+#. translators: %s: post title.
+#: src/Share/class-share-approval.php:67
 #, php-format
-msgid "Share of post %d approved"
+msgid "Sharing \"%s\" was approved and will be sent shortly."
 msgstr ""
 
-#: src/Share/class-share-job.php:86
+#: src/Share/class-share-job.php:87
 msgid "This post can no longer be shared."
 msgstr ""
 
-#: src/Share/class-share-job.php:93
+#: src/Share/class-share-job.php:95
 msgid "Hoolaha is not connected for sharing."
 msgstr ""
 
-#: src/Share/class-share-job.php:120
+#: src/Share/class-share-job.php:122
 msgid "Channel no longer connected."
 msgstr ""
 
-#. translators: 1: WordPress post ID, 2: outcome such as Shared.
-#: src/Share/class-share-job.php:188
+#. translators: 1: post title, 2: channel names such as LinkedIn, X.
+#: src/Share/class-share-job.php:245
 #, php-format
-msgid "Share of post %1$d: %2$s"
+msgid "Hoolaha accepted \"%1$s\" and will post it to %2$s."
+msgstr ""
+
+#. translators: 1: post title, 2: channel names such as LinkedIn, X.
+#: src/Share/class-share-job.php:248
+#, php-format
+msgid "Shared \"%1$s\" to %2$s."
+msgstr ""
+
+#. translators: %s: post title.
+#: src/Share/class-share-job.php:256
+#, php-format
+msgid "Sharing \"%s\" was skipped"
+msgstr ""
+
+#. translators: %s: post title.
+#: src/Share/class-share-job.php:259
+#, php-format
+msgid "Sharing \"%s\" failed"
+msgstr ""
+
+#. translators: 1: post title, 2: channel names such as LinkedIn, X.
+#: src/Share/class-share-job.php:262
+#, php-format
+msgid "Sharing \"%1$s\" to %2$s was skipped"
+msgstr ""
+
+#. translators: 1: post title, 2: channel names such as LinkedIn, X.
+#: src/Share/class-share-job.php:265
+#, php-format
+msgid "Sharing \"%1$s\" to %2$s failed"
 msgstr ""
 
 #: src/Share/class-share-meta-box.php:62
@@ -811,20 +1344,20 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#. translators: %d: WordPress post ID.
-#: src/Share/class-share-on-publish.php:63
+#. translators: %s: post title.
+#: src/Share/class-share-on-publish.php:64
 #, php-format
-msgid "Share of post %d waits for approval"
+msgid "Sharing \"%s\" is on hold"
 msgstr ""
 
-#: src/Share/class-share-retry.php:40
+#: src/Share/class-share-retry.php:41
 msgid "You are not allowed to share this post."
 msgstr ""
 
-#. translators: %d: WordPress post ID.
-#: src/Share/class-share-retry.php:95
+#. translators: %s: post title.
+#: src/Share/class-share-retry.php:96
 #, php-format
-msgid "Retry of post %d queued"
+msgid "Sharing \"%s\" will be tried again shortly."
 msgstr ""
 
 #: src/Share/class-share-settings.php:70

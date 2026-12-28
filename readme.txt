@@ -61,6 +61,10 @@ No. Imported articles are drafts unless you change that under Settings > Hoolaha
 
 No. A post is shared once, on first publish. You can retry a failed share from the post editor.
 
+= How do I send a bug report to support? =
+
+Open Tools > Hoolaha activity. The "Hoolaha health" panel explains in plain words what is wrong and what to do. If support asks for details, open "Bug report", copy the text and paste it into your message. The report is only text on that page: the plugin never sends it, or the log, anywhere. It holds no API key, email addresses or site address.
+
 = What happens when I delete the plugin? =
 
 Its settings, API key and plugin data on posts are deleted. Imported posts stay.
