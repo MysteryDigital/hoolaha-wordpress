@@ -1,6 +1,6 @@
 # Hoolaha WordPress plugin: v1 (connect, import, share)
 
-Status: draft, revised 2026-12-28 after reading the Hoolaha source.
+Status: built, except C11 (blocked, see Remaining dependencies). Revised 2026-12-28 after reading the Hoolaha source and after the build.
 
 ## Problem and goal
 
@@ -20,6 +20,9 @@ The plugin only enables the two features above. It does **not** configure Hoolah
 - **No AI disclosure from Hoolaha.** Hoolaha does not add one to posts or articles it produces. The plugin has its own option to add a disclosure to imported articles (story B7). It is off by default.
 - **i18n uses the official WordPress way** (story D5). No custom translation system.
 - **Connect with an API key.** Hoolaha has no OAuth for third-party apps. A user creates a key on hoolaha.net and pastes it into the plugin.
+- **A channel disconnected after it was chosen is skipped, not sent.** When the job runs it re-reads the cached channel list and sends only to connected channels. A dropped channel is stored as `skipped` with the reason `channel_disconnected` and shown as "channel no longer connected". If the channel list cannot be read (outage), the job sends to the chosen channels as they are and lets Hoolaha refuse a gone one, so an outage costs one attempt, not two. The share fails only when no channel remains ("Channel no longer connected."), and nothing is sent. A skipped or failed channel can be retried once it is connected again. Hoolaha is not asked to refuse it (it would answer 422).
+- **Approval needs only `publish_posts`.** With approval required, anyone who can publish posts (and edit that post) can approve. The post box says so.
+- **Retry buttons only show when they work.** "Share again" and "Retry" render only when pressing them would queue a share.
 - **Articles are pulled, not pushed.** The plugin reads from Hoolaha's article factory API. Hoolaha has no write path into a site, and the plugin does not need one.
 
 ## What the Hoolaha source says
@@ -86,7 +89,7 @@ These stories depend on a new Hoolaha key scope (see open question 1). Hoolaha h
 | C8 | P2 | As an author, I can edit the caption per channel and see a preview before posting. |
 | C9 | P2 | As an admin, I choose which post types and categories get shared. |
 | C10 | P2 | As an admin, I can require approval before anything is posted. |
-| C11 | P2 | As an author, the featured image goes with the social post, and I can pick another. |
+| C11 | P2 | **Blocked, not built.** As an author, the featured image goes with the social post, and I can pick another. The Hoolaha publish API takes text only. |
 | C12 | P3 | As an author, I can pick the share time. |
 | C13 | P3 | As an admin, I can see a log of all shares and imports. |
 
@@ -152,8 +155,17 @@ Data the plugin handles: the Hoolaha API key (a secret), article content coming 
 3. **Decided: one key field, two scopes.** Hoolaha stores a key's scopes as a list and the key form accepts several, so one key can hold both `articlefactory` and `publish`. The plugin has one key field. It does not read the key's scopes. It tries each feature and treats a scope-denied response (403) as "this key is not allowed to do that", then shows which features are on and which scope to add. A user who only wants article import can issue a key with just `articlefactory`.
 4. **Decided: download covers into the media library, with a known residual risk.** Pexels' licence says photos "can be downloaded and used for free", names websites and blogs as allowed uses, and says attribution is not required. Hoolaha makes the Pexels API calls, not the plugin, so the API rule about a prominent Pexels link is Hoolaha's to meet. The plugin only fetches a cover URL from Hoolaha. Hoolaha's index exposes no photographer or credit field, so the plugin cannot add a credit. Generated covers are Hoolaha's own images. Residual risk: Pexels' API terms page (`/api-terms/`) returned 404 when read, so its rules on storing images are unconfirmed. If Pexels objects, the fallback is to hotlink the cover URL and set it as the featured image by URL, with no stored copy.
 
+## Build status
+
+Built, with a running law and unit tests: A1-A7, B1-B11 (B9: the article list has no `updatedAt` or content hash, so "newer" compares `publishedAt` only), C1-C10, C12, C13, D1-D7, E1-E17. A real WordPress run (`just wp-test`) covers connect, import, share, uninstall and the admin screens.
+
+Not built: C11 (below).
+
+Known limits kept on purpose: automatic import gives posts to the first administrator when no default author is set, because wp-cron has no user. An import cap of 20 articles per bulk request is a guess about PHP time limits. Multisite is covered by laws against fakes only.
+
 ## Remaining dependencies (not questions)
 
 - **Hoolaha PR #86** (the `publish` scope and `/api/publish/v1` routes) must merge and deploy before section C can be built or tested against the real service. Section B has no such dependency.
 - **No post permalink from the publish API.** Story C5 shows a link only when Hoolaha returns one. Until a Hoolaha change stores a URL, C5 shows status per channel and the platform post ID.
 - **No scheduling in the publish API.** Sharing happens when the WordPress post goes live, called from a background task.
+- **C11 needs an image field in the Hoolaha publish API.** `POST /api/publish/v1/posts` takes text only (brand, text, platforms, language). Until Hoolaha accepts an image (an uploaded file or a public URL), the plugin cannot send the featured image or another one. Specify it in Hoolaha first, then build C11. Its law (`ShareSelectionUnbuiltLaw`) stays skipped with that reason.
