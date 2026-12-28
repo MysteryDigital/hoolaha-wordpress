@@ -7,6 +7,7 @@
 
 namespace Hoolaha\Share;
 
+use Hoolaha\Activity\Log;
 use Hoolaha\Connection\Connection_Status;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,16 +30,17 @@ class Share_On_Publish {
 	}
 
 	/**
-	 * Whether a post may leave the site: published, public type, no password (C7, E7).
+	 * Whether a post may leave the site: published, public type, no password (C7, E7), and allowed by the site settings (C9).
 	 *
-	 * @param int $post_id Post ID.
+	 * @param int  $post_id          Post ID.
+	 * @param bool $check_categories False at publication: the block editor saves categories after the status change, so the job and the approval test them later.
 	 */
-	public static function is_shareable( int $post_id ): bool {
+	public static function is_shareable( int $post_id, bool $check_categories = true ): bool {
 		if ( 'publish' !== get_post_status( $post_id ) || '' !== (string) get_post_field( 'post_password', $post_id ) ) {
 			return false;
 		}
 		$type = get_post_type_object( (string) get_post_type( $post_id ) );
-		return null !== $type && ! empty( $type->public );
+		return null !== $type && ! empty( $type->public ) && Share_Settings::allows( $post_id, $check_categories );
 	}
 
 	/**
@@ -52,7 +54,13 @@ class Share_On_Publish {
 		if ( 'publish' !== $new_status || 'publish' === $old_status || wp_is_post_revision( $post->ID ) ) {
 			return;
 		}
-		if ( ! $this->status->share_enabled() || ! self::is_shareable( $post->ID ) || Share_Result::exists( $post->ID ) ) {
+		if ( ! $this->status->share_enabled() || ! self::is_shareable( $post->ID, false ) || Share_Result::exists( $post->ID ) ) {
+			return;
+		}
+		if ( Share_Settings::requires_approval() ) {
+			// No job and no request until someone approves (C10).
+			Share_Result::put( $post->ID, Share_Result::AWAITING_APPROVAL );
+			Log::add( Log::TYPE_SHARE, sprintf( /* translators: %d: WordPress post ID. */ __( 'Share of post %d waits for approval', 'hoolaha' ), $post->ID ) );
 			return;
 		}
 		// The meta box saves after this hook, so the job reads the channels (post choice or defaults) and clears the placeholder when there are none.

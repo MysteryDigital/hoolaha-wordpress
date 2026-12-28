@@ -34,6 +34,7 @@ class Share_Module {
 		if ( is_admin() ) {
 			( new Share_Meta_Box( $this->status, $settings ) )->register();
 			( new Share_Retry( $this->status ) )->register();
+			( new Share_Approval( $this->status ) )->register();
 		}
 	}
 }

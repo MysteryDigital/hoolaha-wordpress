@@ -55,6 +55,7 @@ final class ShareOnPublishTest extends ShareTestCase {
 			'private'                    => array( 'private', 'draft', array( 'status' => 'private' ) ),
 			'password protected'         => array( 'publish', 'draft', array( 'password' => 'secret' ) ),
 			'non public type'            => array( 'publish', 'draft', array( 'public' => false ) ),
+			'type not shared by default' => array( 'publish', 'draft', array( 'type' => 'page' ) ),
 		);
 	}
 
@@ -93,5 +94,35 @@ final class ShareOnPublishTest extends ShareTestCase {
 		Functions\when( 'wp_is_post_revision' )->justReturn( 6 );
 		$subject->on_transition( 'publish', 'draft', $this->post() );
 		$this->assertSame( array(), $this->scheduled );
+	}
+
+	public function test_the_category_is_not_tested_at_publication_because_the_block_editor_saves_it_later(): void {
+		$this->stub_post( 7 );
+		$this->options[ Data::OPTION_SHARE_SETTINGS ] = array( 'categories' => array( 5 ) );
+		$this->assertFalse( Share_On_Publish::is_shareable( 7 ) );
+		$this->subject()->on_transition( 'publish', 'draft', $this->post() );
+		$this->assertCount( 1, $this->scheduled );
+	}
+
+	public function test_with_approval_required_the_post_waits_and_no_job_is_queued(): void {
+		$this->stub_post( 7 );
+		$this->options[ Data::OPTION_SHARE_SETTINGS ] = array( 'require_approval' => true );
+		$this->subject()->on_transition( 'publish', 'draft', $this->post() );
+		$this->assertSame( array(), $this->scheduled );
+		$this->assertSame( Share_Result::AWAITING_APPROVAL, Share_Result::get( 7 )['status'] ?? null );
+	}
+
+	public function test_a_post_that_waits_is_not_queued_again_on_republish(): void {
+		$this->stub_post( 7 );
+		Share_Result::put( 7, Share_Result::AWAITING_APPROVAL );
+		$this->subject()->on_transition( 'publish', 'draft', $this->post() );
+		$this->assertSame( array(), $this->scheduled );
+	}
+
+	public function test_is_shareable_follows_the_site_settings(): void {
+		$this->stub_post( 7 );
+		$this->assertTrue( Share_On_Publish::is_shareable( 7 ) );
+		$this->options[ Data::OPTION_SHARE_SETTINGS ] = array( 'post_types' => array( 'page' ) );
+		$this->assertFalse( Share_On_Publish::is_shareable( 7 ) );
 	}
 }

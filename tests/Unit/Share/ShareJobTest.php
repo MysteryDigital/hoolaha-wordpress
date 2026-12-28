@@ -35,13 +35,21 @@ final class ShareJobTest extends ShareTestCase {
 		),
 	);
 
-	private function arrange( array $responses, bool $share = true ): array {
+	/**
+	 * Set up one scheduled post.
+	 *
+	 * @param list<array<string, mixed>|\Throwable> $responses Publish answers.
+	 * @param bool                                  $share     Whether the key may publish.
+	 * @param array<mixed>|\Throwable|null          $channels  Connected channels, null for the default two.
+	 * @return array{Share_Job, \Hoolaha\Api\Publish_Api}
+	 */
+	private function arrange( array $responses, bool $share = true, array|\Throwable|null $channels = null ): array {
 		$this->stub_post( 7 );
 		$this->options[ Data::OPTION_BRAND_ID ]       = self::BRAND;
 		$this->options[ Data::OPTION_SHARE_SETTINGS ] = array( 'platforms' => array( 'linkedin', 'bluesky' ) );
 		Share_Result::put( 7, Share_Result::SCHEDULED );
 		$status = $this->connected( $share );
-		$api    = $this->fake_api( $responses );
+		$api    = $this->fake_api( $responses, $channels );
 		return array( new Share_Job( $api, $status, new Share_Settings( $api, $status ) ), $api );
 	}
 
@@ -244,5 +252,177 @@ final class ShareJobTest extends ShareTestCase {
 		Share_Result::put( 7, Share_Result::SCHEDULED, array( $out( 'linkedin', 'posted' ), $out( 'bluesky', 'failed' ) ) );
 		$job->run( 7 );
 		$this->assertSame( 'partial', Share_Result::get( 7 )['status'] );
+	}
+
+	private function linkedin_only(): array {
+		return array(
+			array(
+				'brand_id'       => self::BRAND,
+				'platform'       => 'linkedin',
+				'display_handle' => 'a',
+			),
+		);
+	}
+
+	public function test_a_channel_that_is_no_longer_connected_is_skipped_and_the_rest_is_sent(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ), true, $this->linkedin_only() );
+		$job->run( 7 );
+
+		$this->assertSame( array( 'linkedin' ), $api->calls[0][3] );
+		$result = Share_Result::get( 7 );
+		$this->assertSame( 'posted', $result['status'] );
+		$gone = array_values( array_filter( $result['channels'], static fn( array $c ): bool => 'bluesky' === $c['platform'] ) );
+		$this->assertSame( 'skipped', $gone[0]['status'] );
+		$this->assertSame( Share_Result::CHANNEL_GONE, $gone[0]['reason'] );
+	}
+
+	public function test_when_no_chosen_channel_is_connected_the_share_fails_and_nothing_is_sent(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ), true, array() );
+		$job->run( 7 );
+
+		$this->assertSame( array(), $api->calls );
+		$result = Share_Result::get( 7 );
+		$this->assertSame( Share_Result::FAILED, $result['status'] );
+		$this->assertSame( 'Channel no longer connected.', $result['message'] );
+		$this->assertSame( array( 'linkedin', 'bluesky' ), array_column( $result['channels'], 'platform' ) );
+		$this->assertSame( array( 'skipped', 'skipped' ), array_column( $result['channels'], 'status' ) );
+		$this->assertSame( array(), $this->scheduled );
+	}
+
+	public function test_the_channel_list_is_the_cached_one(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ), true, array() );
+		$this->options[ 'transient_hoolaha_channels_' . md5( self::BRAND ) ] = $this->linkedin_only();
+		$job->run( 7 );
+		$this->assertSame( array( 'linkedin' ), $api->calls[0][3] );
+	}
+
+	public function test_a_channel_list_outage_does_not_block_the_send(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ), true, Api_Exception::from_response( 503 ) );
+		$job->run( 7 );
+		$this->assertCount( 1, $api->calls );
+		$this->assertSame( array( 'linkedin', 'bluesky' ), $api->calls[0][3] );
+	}
+
+	public function test_a_channel_list_outage_costs_one_attempt_not_two(): void {
+		[ $job, $api ] = $this->arrange( array( Api_Exception::from_response( 503 ) ), true, Api_Exception::from_response( 503 ) );
+		$job->run( 7 );
+		$this->assertCount( 1, $api->calls );
+		$this->assertSame( 1, Share_Result::get( 7 )['attempts'] );
+		$this->assertSame( Share_Result::RETRYING, Share_Result::get( 7 )['status'] );
+	}
+
+	/** @return array<string, array{string}> */
+	public static function settled(): array {
+		return array(
+			'posted'            => array( Share_Result::POSTED ),
+			'partial'           => array( Share_Result::PARTIAL ),
+			'queued'            => array( Share_Result::QUEUED ),
+			'failed'            => array( Share_Result::FAILED ),
+			'awaiting approval' => array( Share_Result::AWAITING_APPROVAL ),
+		);
+	}
+
+	#[DataProvider( 'settled' )]
+	public function test_a_stray_event_for_a_result_that_is_not_waiting_sends_nothing( string $status ): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ) );
+		Share_Result::put( 7, $status );
+		$job->run( 7 );
+		$this->assertSame( array(), $api->calls );
+		$this->assertSame( $status, Share_Result::get( 7 )['status'] );
+	}
+
+	public function test_a_stray_event_for_a_post_never_queued_sends_nothing(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ) );
+		$job->run( 8 );
+		$this->assertSame( array(), $api->calls );
+	}
+
+	public function test_a_post_type_the_settings_do_not_share_sends_nothing(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ) );
+		$this->stub_post( 7, array( 'type' => 'page' ) );
+		$job->run( 7 );
+		$this->assertSame( array(), $api->calls );
+		$this->assertFalse( Share_Result::exists( 7 ) );
+	}
+
+	public function test_a_category_the_settings_do_not_share_sends_nothing(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ) );
+		$this->options[ Data::OPTION_SHARE_SETTINGS ]['categories'] = array( 5 );
+		$job->run( 7 );
+		$this->assertSame( array(), $api->calls );
+	}
+
+	public function test_the_job_never_runs_before_the_chosen_time(): void {
+		[ $job, $api ]                        = $this->arrange( array( self::OK ) );
+		$this->meta[7][ Data::META_SHARE_AT ] = time() + 3600;
+		$job->run( 7 );
+
+		$this->assertSame( array(), $api->calls );
+		$this->assertSame( Share_Result::SCHEDULED, Share_Result::get( 7 )['status'] );
+		$this->assertCount( 1, $this->scheduled );
+		$this->assertSame( time() + 3600, $this->scheduled[0][0] );
+		$this->assertSame( array( array( Data::CRON_SHARE, array( 7 ) ) ), $this->cleared, 'one event only' );
+	}
+
+	public function test_a_chosen_time_that_has_passed_sends(): void {
+		[ $job, $api ]                        = $this->arrange( array( self::OK ) );
+		$this->meta[7][ Data::META_SHARE_AT ] = time() - 5;
+		$job->run( 7 );
+		$this->assertCount( 1, $api->calls );
+	}
+
+	public function test_schedule_waits_for_the_later_of_the_delay_and_the_chosen_time(): void {
+		Share_Job::schedule( 7, 60 );
+		$this->assertEqualsWithDelta( time() + 60, $this->scheduled[0][0], 2 );
+		$this->meta[7][ Data::META_SHARE_AT ] = time() + 7200;
+		Share_Job::schedule( 7, 60 );
+		$this->assertSame( time() + 7200, $this->scheduled[1][0] );
+		$this->assertCount( 2, $this->cleared );
+	}
+
+	/** @return array<string, array{string}> */
+	public static function blank_captions(): array {
+		return array(
+			'empty'      => array( '' ),
+			'spaces'     => array( '   ' ),
+			'whitespace' => array( " \n\t " ),
+		);
+	}
+
+	#[DataProvider( 'blank_captions' )]
+	public function test_a_blank_caption_falls_back_to_title_and_excerpt( string $caption ): void {
+		$this->stub_post( 7 );
+		$this->meta[7][ Share_Job::META_CAPTION ] = $caption;
+		$this->assertSame( "Hello & welcome\n\nA short summary.\n\nhttps://example.test/hello/", Share_Job::text( 7 ) );
+	}
+
+	public function test_every_attempt_is_logged_without_the_post_text(): void {
+		[ $job ] = $this->arrange( array( self::OK ) );
+		$job->run( 7 );
+		$log = $this->options[ Data::OPTION_ACTIVITY_LOG ];
+		$this->assertCount( 1, $log );
+		$this->assertSame( 'share', $log[0]['type'] );
+		$this->assertSame( 'Share of post 7: Shared', $log[0]['message'] );
+	}
+
+	public function test_a_queued_retry_does_not_send_after_sharing_was_switched_off(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ) );
+		Share_Result::put( 7, Share_Result::SCHEDULED, array( $this->outcome( 'bluesky', 'failed' ) ), '', 0, 'hp-0' );
+		$this->meta[7][ Data::META_SHARE_ENABLED ] = '0';
+		$job->run( 7 );
+		$this->assertSame( array(), $api->calls );
+		$result = Share_Result::get( 7 );
+		$this->assertSame( Share_Result::FAILED, $result['status'] );
+		$this->assertSame( 'This post can no longer be shared.', $result['message'] );
+		$this->assertSame( 'failed', $result['channels'][0]['status'], 'the record of what happened stays' );
+	}
+
+	public function test_a_queued_retry_does_not_send_for_a_post_that_was_unpublished(): void {
+		[ $job, $api ] = $this->arrange( array( self::OK ) );
+		Share_Result::put( 7, Share_Result::RETRYING, array( $this->outcome( 'bluesky', 'failed' ) ), '', 1, 'hp-0' );
+		$this->stub_post( 7, array( 'status' => 'draft' ) );
+		$job->run( 7 );
+		$this->assertSame( array(), $api->calls );
+		$this->assertSame( Share_Result::FAILED, Share_Result::get( 7 )['status'] );
 	}
 }

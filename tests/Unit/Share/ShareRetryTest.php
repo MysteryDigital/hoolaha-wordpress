@@ -25,18 +25,6 @@ final class ShareRetryTest extends ShareTestCase {
 		Share_Result::put( 7, $status, $channels, '', 2, 'hp-1' );
 	}
 
-	private function outcome( string $platform, string $status ): array {
-		return array(
-			'platform'         => $platform,
-			'status'           => $status,
-			'platform_post_id' => null,
-			'published_at'     => null,
-			'error_code'       => null,
-			'retryable'        => false,
-			'reason'           => null,
-		);
-	}
-
 	public function test_nonce_failure_stops_before_anything_is_queued(): void {
 		$_POST['post_id'] = '7';
 		Functions\expect( 'check_admin_referer' )->once()->with( 'hoolaha_share_retry_7' )->andThrow( new \RuntimeException( 'nonce' ) );
@@ -52,6 +40,16 @@ final class ShareRetryTest extends ShareTestCase {
 		$_POST['post_id'] = '7';
 		Functions\when( 'check_admin_referer' )->justReturn( 1 );
 		Functions\when( 'current_user_can' )->alias( fn( $cap ) => 'publish_posts' !== $cap );
+		Functions\when( 'esc_html__' )->returnArg();
+		Functions\expect( 'wp_die' )->once()->andThrow( new \RuntimeException( 'died' ) );
+		$this->expectExceptionMessage( 'died' );
+		( new Share_Retry( $this->connected() ) )->handle();
+	}
+
+	public function test_missing_edit_capability_dies_with_403(): void {
+		$_POST['post_id'] = '7';
+		Functions\when( 'check_admin_referer' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->alias( fn( $cap ) => 'edit_post' !== $cap );
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\expect( 'wp_die' )->once()->andThrow( new \RuntimeException( 'died' ) );
 		$this->expectExceptionMessage( 'died' );
@@ -127,6 +125,27 @@ final class ShareRetryTest extends ShareTestCase {
 		$this->assertTrue( ( new Share_Retry( $this->connected() ) )->retry( 7 ) );
 	}
 
+	public function test_a_dropped_channel_can_be_retried_once_it_is_connected_again(): void {
+		$this->stub_post( 7 );
+		$this->failed( Share_Result::FAILED, array( $this->outcome( 'x', 'skipped', Share_Result::CHANNEL_GONE ) ) );
+		$this->assertTrue( ( new Share_Retry( $this->connected() ) )->retry( 7 ) );
+	}
+
+	public function test_a_waiting_share_is_not_lost_before_its_chosen_time(): void {
+		Share_Result::put( 7, Share_Result::SCHEDULED );
+		$this->meta[7][ Data::META_SHARE_RESULT ]['updated_at'] = time() - 7300;
+		$this->assertTrue( Share_Retry::offers_retry( Share_Result::get( 7 ) ) );
+		$this->assertFalse( Share_Retry::offers_retry( Share_Result::get( 7 ), time() + 3600 ) );
+	}
+
+	public function test_retry_honours_the_chosen_share_time(): void {
+		$this->stub_post( 7 );
+		$this->failed( Share_Result::FAILED, array() );
+		$this->meta[7][ Data::META_SHARE_AT ] = time() + 3600;
+		$this->assertTrue( ( new Share_Retry( $this->connected() ) )->retry( 7 ) );
+		$this->assertSame( time() + 3600, $this->scheduled[0][0] );
+	}
+
 	public function test_offers_no_retry_when_nothing_can_be_resent(): void {
 		Share_Result::put( 7, Share_Result::PARTIAL, array( $this->outcome( 'x', 'skipped' ) ) );
 		$this->assertFalse( Share_Retry::offers_retry( Share_Result::get( 7 ) ) );
@@ -139,6 +158,19 @@ final class ShareRetryTest extends ShareTestCase {
 		$this->assertFalse( ( new Share_Retry( $this->connected() ) )->retry( 7 ) );
 		$this->assertSame( 'linkedin', Share_Result::get( 7 )['channels'][0]['platform'], 'the posted record stays' );
 		$this->assertSame( array(), $this->scheduled );
+	}
+
+	public function test_the_button_test_is_false_for_every_case_the_handler_refuses(): void {
+		$this->stub_post( 7 );
+		$this->assertFalse( Share_Retry::can_retry( 7, $this->connected() ), 'no result' );
+		$this->failed( Share_Result::FAILED, array() );
+		$this->assertTrue( Share_Retry::can_retry( 7, $this->connected() ) );
+		$this->assertFalse( Share_Retry::can_retry( 7, $this->connected( false ) ), 'not connected' );
+		$this->meta[7][ Data::META_SHARE_ENABLED ] = '0';
+		$this->assertFalse( Share_Retry::can_retry( 7, $this->connected() ), 'sharing off for the post' );
+		unset( $this->meta[7][ Data::META_SHARE_ENABLED ] );
+		$this->stub_post( 7, array( 'type' => 'page' ) );
+		$this->assertFalse( Share_Retry::can_retry( 7, $this->connected() ), 'type not allowed' );
 	}
 
 	public function test_retry_drops_a_lost_job_still_queued_for_the_post(): void {

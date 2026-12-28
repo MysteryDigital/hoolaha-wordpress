@@ -60,6 +60,20 @@ abstract class ShareTestCase extends TestCase {
 		);
 		Functions\when( 'metadata_exists' )->alias( fn( $type, $id, $key ) => isset( $this->meta[ $id ] ) && array_key_exists( $key, $this->meta[ $id ] ) );
 		Functions\when( 'get_option' )->alias( fn( $name, $fallback = false ) => $this->options[ $name ] ?? $fallback );
+		Functions\when( 'update_option' )->alias(
+			function ( $name, $value ) {
+				$this->options[ $name ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'get_post_types' )->justReturn(
+			array(
+				'post'       => (object) array( 'label' => 'Posts' ),
+				'page'       => (object) array( 'label' => 'Pages' ),
+				'attachment' => (object) array( 'label' => 'Media' ),
+			)
+		);
+		Functions\when( 'is_object_in_taxonomy' )->alias( fn( $type ) => 'post' === $type );
 		Functions\when( 'get_transient' )->alias( fn( $k ) => $this->options[ 'transient_' . $k ] ?? false );
 		Functions\when( 'set_transient' )->alias(
 			function ( $k, $v ) {
@@ -96,15 +110,32 @@ abstract class ShareTestCase extends TestCase {
 	 * Fake Publish_Api: each call pops the next response (array result or exception).
 	 *
 	 * @param list<array<string, mixed>|\Throwable> $responses Queue.
+	 * @param array<mixed>|\Throwable|null           $channels  Connected channels, null for LinkedIn and Bluesky, or the error the list call throws.
 	 */
-	protected function fake_api( array $responses, array $channels = array() ): Publish_Api {
+	protected function fake_api( array $responses, array|\Throwable|null $channels = null ): Publish_Api {
+		// By default the brand of the tests has LinkedIn and Bluesky connected.
+		$channels ??= array(
+			array(
+				'brand_id'       => self::BRAND,
+				'platform'       => 'linkedin',
+				'display_handle' => 'a',
+			),
+			array(
+				'brand_id'       => self::BRAND,
+				'platform'       => 'bluesky',
+				'display_handle' => 'b',
+			),
+		);
 		return new class( $responses, $channels ) implements Publish_Api {
 			/** @var list<array{string, string, string, array<string>}> */
 			public array $calls = array();
 
-			public function __construct( private array $responses, private array $channels ) {}
+			public function __construct( private array $responses, private array|\Throwable $channels ) {}
 
 			public function list_channels(): array {
+				if ( $this->channels instanceof \Throwable ) {
+					throw $this->channels;
+				}
 				return $this->channels;
 			}
 
@@ -124,9 +155,29 @@ abstract class ShareTestCase extends TestCase {
 	}
 
 	/**
+	 * One stored channel outcome.
+	 *
+	 * @param string      $platform Platform ID.
+	 * @param string      $status   posted, failed or skipped.
+	 * @param string|null $reason   Skip reason.
+	 * @return array<string, mixed>
+	 */
+	protected function outcome( string $platform, string $status, ?string $reason = null ): array {
+		return array(
+			'platform'         => $platform,
+			'status'           => $status,
+			'platform_post_id' => null,
+			'published_at'     => null,
+			'error_code'       => null,
+			'retryable'        => false,
+			'reason'           => $reason,
+		);
+	}
+
+	/**
 	 * Stub the WordPress reads for one shareable post.
 	 *
-	 * @param array<string, mixed> $post status, password, type, public, title, excerpt, link.
+	 * @param array<string, mixed> $post status, password, type, public, title, excerpt, link, cats.
 	 */
 	protected function stub_post( int $id, array $post = array() ): void {
 		$post += array(
@@ -137,6 +188,7 @@ abstract class ShareTestCase extends TestCase {
 			'title'    => 'Hello &amp; welcome',
 			'excerpt'  => 'A <b>short</b> summary.',
 			'link'     => 'https://example.test/hello/',
+			'cats'     => array( 1 ),
 		);
 		Functions\when( 'get_post_status' )->justReturn( $post['status'] );
 		Functions\when( 'get_post_field' )->justReturn( $post['password'] );
@@ -145,5 +197,6 @@ abstract class ShareTestCase extends TestCase {
 		Functions\when( 'get_the_title' )->justReturn( $post['title'] );
 		Functions\when( 'get_the_excerpt' )->justReturn( $post['excerpt'] );
 		Functions\when( 'get_permalink' )->justReturn( $post['link'] );
+		Functions\when( 'wp_get_post_categories' )->justReturn( $post['cats'] );
 	}
 }
