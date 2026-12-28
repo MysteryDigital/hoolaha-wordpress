@@ -13,7 +13,11 @@
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
 		"phpstan/phpstan": "^2.0",
 		"szepeviktor/phpstan-wordpress": "^2.0",
-		"phpstan/extension-installer": "^1.4"
+		"phpstan/extension-installer": "^1.4",
+		"brain/monkey": "^2.8"
+	},
+	"autoload-dev": {
+		"psr-4": { "Hoolaha\\Tests\\": "tests/" }
 	},
 	"autoload": {
 		"classmap": [ "src/" ]
@@ -27,6 +31,7 @@
 	},
 	"scripts": {
 		"lint": "phpcs",
-		"analyse": "phpstan analyse --memory-limit=1G"
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"test": "phpunit"
 	}
 }
