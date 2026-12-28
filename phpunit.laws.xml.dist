@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Laws run in their own process: laws/bootstrap.php defines WordPress function shims,
+     which would clash with Brain Monkey in the unit suite. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="laws/bootstrap.php"
+	colors="true"
+	failOnWarning="true"
+	failOnRisky="true">
+	<testsuites>
+		<testsuite name="laws">
+			<directory suffix="Law.php">laws</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

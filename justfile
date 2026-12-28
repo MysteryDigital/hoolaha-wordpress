@@ -31,8 +31,12 @@ analyse: build
 test: build
     {{run}} composer test
 
-# Run lint, analyse and test
-check: lint analyse test
+# Run the lexlegis laws (slow: many random sequences)
+laws *args: build
+    {{run}} vendor/bin/phpunit -c phpunit.laws.xml.dist {{args}}
+
+# Run lint, analyse, test and laws
+check: lint analyse test laws
 
 # Generate languages/hoolaha.pot
 pot: build
