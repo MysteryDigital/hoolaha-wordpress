@@ -35,6 +35,8 @@ class Key_Store {
 		}
 		// delete_option skips the sanitize filter, which would keep the old key for a blank value.
 		delete_option( Data::OPTION_API_KEY );
+		// Recreate it not autoloaded: the next save would otherwise re-add it with autoload on (E1).
+		add_option( Data::OPTION_API_KEY, '', '', false );
 		delete_option( Data::OPTION_CONNECTION );
 		return true;
 	}

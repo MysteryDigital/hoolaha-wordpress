@@ -131,4 +131,21 @@ final class ShareRetryTest extends ShareTestCase {
 		Share_Result::put( 7, Share_Result::PARTIAL, array( $this->outcome( 'x', 'skipped' ) ) );
 		$this->assertFalse( Share_Retry::offers_retry( Share_Result::get( 7 ) ) );
 	}
+
+	public function test_share_again_is_refused_when_sharing_is_off_for_the_post(): void {
+		$this->stub_post( 7 );
+		$this->failed( Share_Result::POSTED, array( $this->outcome( 'linkedin', 'posted' ) ) );
+		$this->meta[7][ Data::META_SHARE_ENABLED ] = '0';
+		$this->assertFalse( ( new Share_Retry( $this->connected() ) )->retry( 7 ) );
+		$this->assertSame( 'linkedin', Share_Result::get( 7 )['channels'][0]['platform'], 'the posted record stays' );
+		$this->assertSame( array(), $this->scheduled );
+	}
+
+	public function test_retry_drops_a_lost_job_still_queued_for_the_post(): void {
+		$this->stub_post( 7 );
+		Share_Result::put( 7, Share_Result::SCHEDULED );
+		$this->meta[7][ Data::META_SHARE_RESULT ]['updated_at'] = time() - 7300;
+		$this->assertTrue( ( new Share_Retry( $this->connected() ) )->retry( 7 ) );
+		$this->assertSame( array( array( Data::CRON_SHARE, array( 7 ) ) ), $this->cleared );
+	}
 }

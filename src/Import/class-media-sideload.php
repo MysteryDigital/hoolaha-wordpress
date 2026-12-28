@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Only HTTPS, only real images, at most 10 MB. download_url() uses wp_safe_remote_get,
- * which refuses private and local addresses, including on redirects.
+ * which refuses private addresses; link-local ones and redirects are handled here.
  */
 class Media_Sideload {
 
@@ -36,6 +36,13 @@ class Media_Sideload {
 			return new \WP_Error( 'hoolaha_cover_scheme', 'Cover image is not an HTTPS URL.' );
 		}
 
+		// WordPress's own check misses link-local addresses such as the cloud metadata one (169.254.169.254).
+		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+		$ip   = gethostbyname( $host );
+		if ( false !== filter_var( $ip, FILTER_VALIDATE_IP ) && false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+			return new \WP_Error( 'hoolaha_cover_host', 'Cover image is on a private address.' );
+		}
+
 		if ( ! function_exists( 'media_handle_sideload' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -44,6 +51,8 @@ class Media_Sideload {
 
 		$cap = static function ( array $args ): array {
 			$args['limit_response_size'] = self::MAX_BYTES;
+			// shortcut: no redirects, because core would follow an https cover into http; follow by hand if a CDN needs it.
+			$args['redirection'] = 0;
 			return $args;
 		};
 		add_filter( 'http_request_args', $cap );

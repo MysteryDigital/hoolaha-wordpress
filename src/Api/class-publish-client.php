@@ -62,7 +62,7 @@ class Publish_Client implements Publish_Api {
 			throw new Api_Exception( Api_Exception::NOT_FOUND );
 		}
 		// Hoolaha answers 400 for these anyway; refusing here saves a call and keeps headers clean.
-		if ( 1 !== preg_match( '/^[\x20-\x7e]{1,128}$/', $idempotency_key ) || '' === trim( $text ) || count( $platforms ) < 1 || count( $platforms ) > 10 ) {
+		if ( 1 !== preg_match( '/^[\x20-\x7e]{1,128}\z/', $idempotency_key ) || '' === trim( $text ) || count( $platforms ) < 1 || count( $platforms ) > 10 ) {
 			throw new Api_Exception( Api_Exception::REJECTED );
 		}
 		$body = array(

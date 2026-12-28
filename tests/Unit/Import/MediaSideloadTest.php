@@ -56,9 +56,18 @@ final class MediaSideloadTest extends TestCase {
 		}
 	}
 
+	public function test_link_local_and_private_addresses_are_refused_before_any_request(): void {
+		Functions\expect( 'download_url' )->never();
+		foreach ( array( 'https://169.254.169.254/latest', 'https://10.0.0.8/a.png', 'https://127.0.0.1/a.png' ) as $url ) {
+			$result = ( new Media_Sideload() )->sideload_cover( $url, 1, 'T' );
+			$this->assertInstanceOf( \WP_Error::class, $result, $url );
+			$this->assertSame( 'hoolaha_cover_host', $result->get_error_code(), $url );
+		}
+	}
+
 	public function test_download_error_is_returned(): void {
 		Functions\when( 'download_url' )->justReturn( new \WP_Error( 'blocked' ) );
-		$result = ( new Media_Sideload() )->sideload_cover( 'https://10.0.0.1/a.png', 1, 'T' );
+		$result = ( new Media_Sideload() )->sideload_cover( 'https://x.test/a.png', 1, 'T' );
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'blocked', $result->get_error_code() );
 	}

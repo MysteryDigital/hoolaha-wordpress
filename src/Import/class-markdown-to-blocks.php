@@ -62,7 +62,8 @@ class Markdown_To_Blocks {
 			} elseif ( preg_match( self::LIST_ITEM, $line ) ) {
 				$items = array();
 				for ( ; $i < $count; ++$i ) {
-					if ( preg_match( self::LIST_ITEM, $lines[ $i ], $m ) ) {
+					// A thematic break such as '- - -' also looks like an item; the break wins.
+					if ( preg_match( self::LIST_ITEM, $lines[ $i ], $m ) && ! preg_match( self::HR, $lines[ $i ] ) ) {
 						$items[] = array( strlen( str_replace( "\t", '    ', $m[1] ) ), ctype_digit( $m[2][0] ), $m[3], (int) $m[2] );
 					} elseif ( '' === trim( $lines[ $i ] ) ) {
 						// A loose list: blank lines between items do not end it.
@@ -70,7 +71,7 @@ class Markdown_To_Blocks {
 						while ( $next < $count && '' === trim( $lines[ $next ] ) ) {
 							++$next;
 						}
-						if ( $next >= $count || ! preg_match( self::LIST_ITEM, $lines[ $next ] ) ) {
+						if ( $next >= $count || ! preg_match( self::LIST_ITEM, $lines[ $next ] ) || preg_match( self::HR, $lines[ $next ] ) ) {
 							break;
 						}
 						$i = $next - 1;

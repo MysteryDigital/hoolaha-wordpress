@@ -188,4 +188,13 @@ final class SettingsTest extends TestCase {
 		$this->assertStringNotContainsString( 'super-secret', $html );
 		$this->assertStringContainsString( 'value=""', $html );
 	}
+
+	public function test_key_and_brand_fields_go_in_the_registered_section(): void {
+		Functions\when( 'register_setting' )->justReturn();
+		Functions\expect( 'add_settings_section' )->once()->with( 'hoolaha_main', '', \Mockery::any(), 'hoolaha' );
+		// Core prints only registered sections, so a field in another one never shows.
+		Functions\expect( 'add_settings_field' )->twice()->with( \Mockery::any(), \Mockery::any(), \Mockery::any(), 'hoolaha', 'hoolaha_main', \Mockery::any() );
+		$this->settings()->register_settings();
+		$this->addToAssertionCount( 1 );
+	}
 }

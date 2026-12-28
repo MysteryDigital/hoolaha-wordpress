@@ -171,4 +171,12 @@ final class MarkdownToBlocksTest extends TestCase {
 	public function test_unicode_survives(): void {
 		$this->assertStringContainsString( '<p>Café 日本語 — ok</p>', $this->convert( 'Café 日本語 — ok' ) );
 	}
+
+	public function test_a_spaced_thematic_break_after_a_list_is_a_separator_not_an_item(): void {
+		foreach ( array( '- - -', '* * *' ) as $rule ) {
+			$out = $this->convert( "- a\n- b\n\n{$rule}\n" );
+			$this->assertSame( 2, substr_count( $out, '<li>' ), $rule );
+			$this->assertSame( 2, substr_count( $out, 'wp:separator' ), $rule );
+		}
+	}
 }

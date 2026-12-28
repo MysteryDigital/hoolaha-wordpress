@@ -35,6 +35,8 @@ final class KeyStoreTest extends TestCase {
 	public function test_clear_deletes_the_key_past_the_sanitize_filter_and_drops_the_cache(): void {
 		Functions\expect( 'delete_option' )->once()->with( Data::OPTION_API_KEY );
 		Functions\expect( 'delete_option' )->once()->with( Data::OPTION_CONNECTION );
+		// Not autoloaded, so a later save does not re-create it with autoload on.
+		Functions\expect( 'add_option' )->once()->with( Data::OPTION_API_KEY, '', '', false );
 		$this->assertTrue( $this->store( false )->clear() );
 	}
 

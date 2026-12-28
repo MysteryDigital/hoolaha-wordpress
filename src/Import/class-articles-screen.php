@@ -120,6 +120,11 @@ class Articles_Screen {
 		$brand    = (string) get_option( Data::OPTION_BRAND_ID, '' );
 		$settings = admin_url( 'options-general.php?page=hoolaha' );
 		if ( '' === $brand || ! $this->status->articles_enabled() ) {
+			// A refused key has its own Reconnect notice; do not stack a second prompt on it (D4).
+			if ( '' !== $brand && Connection_Status::UNAUTHORIZED === $this->status->state() ) {
+				echo '</div>';
+				return;
+			}
 			$this->notice(
 				'warning',
 				'' === $brand
@@ -136,7 +141,10 @@ class Articles_Screen {
 			$articles = $this->articles->list_articles( $brand );
 		} catch ( Api_Exception $e ) {
 			$this->note_revoked( $e->reason() );
-			$this->notice( 'error', $e->user_message(), $settings, __( 'Open Hoolaha settings', 'hoolaha' ) );
+			// A refused key already has its own Reconnect notice above; a second prompt would nag (D4).
+			if ( Api_Exception::UNAUTHORIZED !== $e->reason() ) {
+				$this->notice( 'error', $e->user_message(), $settings, __( 'Open Hoolaha settings', 'hoolaha' ) );
+			}
 			echo '</div>';
 			return;
 		}

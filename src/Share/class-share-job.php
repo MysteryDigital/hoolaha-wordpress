@@ -79,7 +79,7 @@ class Share_Job {
 
 		$brand = (string) get_option( Data::OPTION_BRAND_ID, '' );
 		if ( '' === $brand || ! $this->status->share_enabled() ) {
-			Share_Result::put( $post_id, Share_Result::FAILED, array(), __( 'Hoolaha is not connected for sharing.', 'hoolaha' ), 0, $current['post_id'] );
+			Share_Result::put( $post_id, Share_Result::FAILED, $current['channels'], __( 'Hoolaha is not connected for sharing.', 'hoolaha' ), 0, $current['post_id'] );
 			return;
 		}
 

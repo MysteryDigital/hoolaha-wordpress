@@ -11,11 +11,32 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 require_once __DIR__ . '/src/autoload.php';
 
-// shortcut: single-site only, loop over sites when adding multisite support.
-foreach ( Hoolaha\Data::options() as $hoolaha_option ) {
-	delete_option( $hoolaha_option );
+global $wpdb;
+
+$hoolaha_clean_site = static function () use ( $wpdb ): void {
+	foreach ( Hoolaha\Data::options() as $hoolaha_option ) {
+		delete_option( $hoolaha_option );
+	}
+	foreach ( Hoolaha\Data::post_meta() as $hoolaha_meta_key ) {
+		delete_post_meta_by_key( $hoolaha_meta_key );
+	}
+	wp_unschedule_hook( Hoolaha\Data::CRON_SHARE );
+	// Transient names carry a user ID or a brand hash, so they cannot be listed in Data.
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_hoolaha\\_%' OR option_name LIKE '\\_transient\\_timeout\\_hoolaha\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed string, no input.
+};
+
+if ( is_multisite() ) {
+	$hoolaha_sites = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+	foreach ( $hoolaha_sites as $hoolaha_site ) {
+		switch_to_blog( (int) $hoolaha_site );
+		$hoolaha_clean_site();
+		restore_current_blog();
+	}
+} else {
+	$hoolaha_clean_site();
 }
-foreach ( Hoolaha\Data::post_meta() as $hoolaha_meta_key ) {
-	delete_post_meta_by_key( $hoolaha_meta_key );
-}
-wp_unschedule_hook( Hoolaha\Data::CRON_SHARE );
