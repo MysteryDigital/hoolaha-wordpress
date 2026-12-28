@@ -136,13 +136,14 @@ final class PublishClientTest extends TestCase {
 	 */
 	public static function bad_submits(): array {
 		return array(
-			'bad brand'      => array( 'k', 'nope', 'Hi', array( 'x' ) ),
-			'empty key'      => array( '', self::BRAND, 'Hi', array( 'x' ) ),
-			'newline in key' => array( "k\r\nX-Evil: 1", self::BRAND, 'Hi', array( 'x' ) ),
-			'key too long'   => array( str_repeat( 'a', 129 ), self::BRAND, 'Hi', array( 'x' ) ),
-			'blank text'     => array( 'k', self::BRAND, '  ', array( 'x' ) ),
-			'no platforms'   => array( 'k', self::BRAND, 'Hi', array() ),
-			'11 platforms'   => array( 'k', self::BRAND, 'Hi', array_fill( 0, 11, 'x' ) ),
+			'bad brand'        => array( 'k', 'nope', 'Hi', array( 'x' ) ),
+			'empty key'        => array( '', self::BRAND, 'Hi', array( 'x' ) ),
+			'newline in key'   => array( "k\r\nX-Evil: 1", self::BRAND, 'Hi', array( 'x' ) ),
+			'trailing newline' => array( "k\n", self::BRAND, 'Hi', array( 'x' ) ),
+			'key too long'     => array( str_repeat( 'a', 129 ), self::BRAND, 'Hi', array( 'x' ) ),
+			'blank text'       => array( 'k', self::BRAND, '  ', array( 'x' ) ),
+			'no platforms'     => array( 'k', self::BRAND, 'Hi', array() ),
+			'11 platforms'     => array( 'k', self::BRAND, 'Hi', array_fill( 0, 11, 'x' ) ),
 		);
 	}
 

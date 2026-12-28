@@ -87,6 +87,19 @@ final class WpTransportTest extends TestCase {
 		$this->transport()->request( 'GET', '/x', null, array( 'Authorization' => 'Bearer evil' ) );
 	}
 
+	public function test_caller_cannot_add_a_differently_cased_authorization(): void {
+		Functions\expect( 'wp_remote_request' )->once()->andReturnUsing(
+			function ( string $url, array $args ) {
+				$this->assertSame( array( 'Authorization' => 'Bearer secret-key' ), array_intersect_key( $args['headers'], array_flip( array( 'Authorization', 'authorization', 'AUTHORIZATION' ) ) ) );
+				return array(
+					'code' => 200,
+					'body' => '{"ok":true}',
+				);
+			}
+		);
+		$this->transport()->request( 'GET', '/x', null, array( 'authorization' => 'Bearer evil' ) );
+	}
+
 	public function test_no_key_throws_unauthorized_without_sending(): void {
 		Functions\expect( 'wp_remote_request' )->never();
 		$this->expectException( Api_Exception::class );

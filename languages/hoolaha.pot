@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T15:20:36+00:00\n"
+"POT-Creation-Date: 2026-12-28T16:19:26+00:00\n"
 "Project-Id-Version: Hoolaha 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hoolaha\n"
 "X-Domain: hoolaha\n"
@@ -83,7 +83,7 @@ msgid "Every request carries your API key."
 msgstr ""
 
 #: src/Admin/class-settings.php:215
-msgid "Importing articles: the brand ID, and the article you pick. Images are downloaded from Hoolaha to your site."
+msgid "Importing articles: the brand ID, and the article you pick. Cover images are downloaded to your site from Hoolaha or, for stock covers, from Pexels (images.pexels.com)."
 msgstr ""
 
 #: src/Admin/class-settings.php:216
@@ -265,12 +265,12 @@ msgid "Hoolaha could not be reached. Try again later."
 msgstr ""
 
 #: src/Import/class-articles-screen.php:43
-#: src/Import/class-articles-screen.php:99
+#: src/Import/class-articles-screen.php:111
 msgid "Hoolaha articles"
 msgstr ""
 
 #: src/Import/class-articles-screen.php:50
-#: src/Import/class-articles-screen.php:96
+#: src/Import/class-articles-screen.php:108
 msgid "You are not allowed to import articles."
 msgstr ""
 
@@ -282,75 +282,96 @@ msgstr ""
 msgid "That article is not valid."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:114
+#: src/Import/class-articles-screen.php:126
 msgid "Add your Hoolaha brand ID in the settings to see your articles."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:115
+#: src/Import/class-articles-screen.php:127
 msgid "Connect Hoolaha with a key that has the article factory scope to see your articles."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:117
-#: src/Import/class-articles-screen.php:126
+#: src/Import/class-articles-screen.php:129
+#: src/Import/class-articles-screen.php:139
 msgid "Open Hoolaha settings"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:134
+#: src/Import/class-articles-screen.php:147
 msgid "No articles were found for this brand ID. Check the ID, or write an article in Hoolaha first."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:134
+#: src/Import/class-articles-screen.php:147
 msgid "Open the article factory"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:139
+#: src/Import/class-articles-screen.php:153
+msgid "Articles from Hoolaha"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:153
 msgid "Title"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:139
-#: src/Import/class-import-settings.php:139
+#: src/Import/class-articles-screen.php:153
+#: src/Import/class-import-settings.php:150
 msgid "Published"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:139
+#: src/Import/class-articles-screen.php:153
 msgid "Status"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:139
+#: src/Import/class-articles-screen.php:153
 msgid "Action"
 msgstr ""
 
 #. translators: 1: monthly article limit, 2: date the limit resets.
-#: src/Import/class-articles-screen.php:165
+#: src/Import/class-articles-screen.php:179
 #, php-format
 msgid "You have used all %1$d articles of your monthly Hoolaha quota. No new articles are written until %2$s. You can still import the ones below."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:170
+#: src/Import/class-articles-screen.php:184
 msgid "See plans on Hoolaha"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:193
+#: src/Import/class-articles-screen.php:202
 msgid "Not imported"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:195
+#: src/Import/class-articles-screen.php:204
 msgid "Newer version available"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:197
+#: src/Import/class-articles-screen.php:206
 msgid "Imported"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:201
+#. translators: %s: article title.
+#: src/Import/class-articles-screen.php:211
+#, php-format
+msgid "Edit imported post: %s"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:211
 msgid "Edit imported post"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:210
+#. translators: %s: article title.
+#: src/Import/class-articles-screen.php:221
+#, php-format
+msgid "Import newer version of \"%s\" as a new draft"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:221
+#, php-format
+msgid "Import \"%s\""
+msgstr ""
+
+#: src/Import/class-articles-screen.php:222
 msgid "Import newer version as a new draft"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:210
+#: src/Import/class-articles-screen.php:222
 msgid "Import"
 msgstr ""
 
@@ -386,51 +407,55 @@ msgstr ""
 msgid "Disclosure position"
 msgstr ""
 
-#: src/Import/class-import-settings.php:67
+#: src/Import/class-import-settings.php:77
 msgid "This article was written with the help of AI."
 msgstr ""
 
-#: src/Import/class-import-settings.php:137
+#: src/Import/class-import-settings.php:148
 msgid "Draft"
 msgstr ""
 
-#: src/Import/class-import-settings.php:138
+#: src/Import/class-import-settings.php:149
 msgid "Pending review"
 msgstr ""
 
-#: src/Import/class-import-settings.php:144
+#: src/Import/class-import-settings.php:155
 msgid "Imported articles are drafts unless you choose otherwise here."
 msgstr ""
 
-#: src/Import/class-import-settings.php:151
+#: src/Import/class-import-settings.php:163
 msgid "The user who imports"
 msgstr ""
 
-#: src/Import/class-import-settings.php:161
+#: src/Import/class-import-settings.php:174
 msgid "Site default"
 msgstr ""
 
-#: src/Import/class-import-settings.php:168
+#: src/Import/class-import-settings.php:181
 msgid "Separate tags with commas."
 msgstr ""
 
-#: src/Import/class-import-settings.php:172
+#: src/Import/class-import-settings.php:185
 msgid "Add a disclosure to imported articles"
 msgstr ""
 
-#: src/Import/class-import-settings.php:179
+#: src/Import/class-import-settings.php:192
 msgid "Top of the article"
 msgstr ""
 
-#: src/Import/class-import-settings.php:180
+#: src/Import/class-import-settings.php:193
 msgid "Bottom of the article"
 msgstr ""
 
-#: src/Import/class-importer.php:80
+#: src/Import/class-importer.php:121
 msgid "The brand ID or the article is not valid."
 msgstr ""
 
-#: src/Share/class-share-job.php:81
+#: src/Import/class-importer.php:129
+msgid "This article is being imported. Reload in a moment."
+msgstr ""
+
+#: src/Share/class-share-job.php:82
 msgid "Hoolaha is not connected for sharing."
 msgstr ""
 
@@ -514,7 +539,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: src/Share/class-share-retry.php:36
+#: src/Share/class-share-retry.php:39
 msgid "You are not allowed to share this post."
 msgstr ""
 
@@ -523,21 +548,22 @@ msgid "Share posts"
 msgstr ""
 
 #: src/Share/class-share-settings.php:66
+#: src/Share/class-share-settings.php:160
 msgid "Default channels"
 msgstr ""
 
-#: src/Share/class-share-settings.php:134
+#: src/Share/class-share-settings.php:141
 msgid "Connect Hoolaha with a key that has the publish scope to share posts."
 msgstr ""
 
-#: src/Share/class-share-settings.php:146
+#: src/Share/class-share-settings.php:153
 msgid "No channel is connected for this brand yet."
 msgstr ""
 
-#: src/Share/class-share-settings.php:148
+#: src/Share/class-share-settings.php:155
 msgid "Connect a channel on Hoolaha"
 msgstr ""
 
-#: src/Share/class-share-settings.php:163
+#: src/Share/class-share-settings.php:171
 msgid "New posts are shared to these channels when they are first published. Leave all unchecked to turn sharing off."
 msgstr ""

@@ -113,8 +113,8 @@ class Settings {
 		);
 
 		add_settings_section( 'hoolaha_main', '', array( $this, 'render_disclosure' ), self::SLUG );
-		add_settings_field( self::OPTION_KEY, __( 'API key', 'hoolaha' ), array( $this, 'render_key_field' ), self::SLUG, 'default', array( 'label_for' => self::OPTION_KEY ) );
-		add_settings_field( Data::OPTION_BRAND_ID, __( 'Brand ID', 'hoolaha' ), array( $this, 'render_brand_field' ), self::SLUG, 'default', array( 'label_for' => Data::OPTION_BRAND_ID ) );
+		add_settings_field( self::OPTION_KEY, __( 'API key', 'hoolaha' ), array( $this, 'render_key_field' ), self::SLUG, 'hoolaha_main', array( 'label_for' => self::OPTION_KEY ) );
+		add_settings_field( Data::OPTION_BRAND_ID, __( 'Brand ID', 'hoolaha' ), array( $this, 'render_brand_field' ), self::SLUG, 'hoolaha_main', array( 'label_for' => Data::OPTION_BRAND_ID ) );
 	}
 
 	/**
@@ -324,7 +324,7 @@ class Settings {
 		);
 
 		echo '<h2>' . esc_html__( 'Connection', 'hoolaha' ) . '</h2>';
-		echo '<p><strong>' . esc_html( $states[ $this->status->state() ] ?? $states[ Connection_Status::NONE ] ) . '</strong></p><ul class="ul-disc">';
+		echo '<p role="status"><strong>' . esc_html( $states[ $this->status->state() ] ?? $states[ Connection_Status::NONE ] ) . '</strong></p><ul class="ul-disc">';
 		echo '<li>' . esc_html__( 'Import articles (scope articlefactory):', 'hoolaha' ) . ' ' . esc_html( $label[ $this->status->feature( 'articles' ) ] ?? $maybe ) . '</li>';
 		echo '<li>' . esc_html__( 'Share posts (scope publish):', 'hoolaha' ) . ' ' . esc_html( $label[ $this->status->feature( 'share' ) ] ?? $maybe ) . '</li></ul>';
 

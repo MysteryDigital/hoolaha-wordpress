@@ -8,6 +8,7 @@
 namespace Hoolaha\Share;
 
 use Hoolaha\Connection\Connection_Status;
+use Hoolaha\Data;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,6 +74,12 @@ class Share_Retry {
 		if ( null === $result || ! self::offers_retry( $result ) || ! $this->status->share_enabled() || ! Share_On_Publish::is_shareable( $post_id ) ) {
 			return false;
 		}
+		// Sharing was switched off after the first send: the job would find no channel and leave the result waiting.
+		if ( '0' === (string) get_post_meta( $post_id, Data::META_SHARE_ENABLED, true ) ) {
+			return false;
+		}
+		// A lost job can still be queued in the past; it would run next to the new one and call Hoolaha twice.
+		wp_clear_scheduled_hook( Data::CRON_SHARE, array( $post_id ) );
 		// A new revision gives a new key: the old one would replay the old outcome.
 		Share_Result::bump_rev( $post_id );
 		Share_Result::put( $post_id, Share_Result::SCHEDULED, Share_Result::POSTED === $result['status'] ? array() : $result['channels'], '', 0, $result['post_id'] );

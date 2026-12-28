@@ -57,7 +57,7 @@ class Wp_Transport implements Transport {
 			'limit_response_size' => 5 * MB_IN_BYTES,
 			// Our headers come last so a caller cannot replace the key.
 			'headers'             => array_merge(
-				$headers,
+				array_filter( $headers, static fn( $name ) => 'authorization' !== strtolower( (string) $name ), ARRAY_FILTER_USE_KEY ),
 				array(
 					'Accept'        => 'application/json',
 					'Authorization' => 'Bearer ' . $key,

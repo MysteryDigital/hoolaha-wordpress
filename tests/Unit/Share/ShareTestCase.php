@@ -26,6 +26,9 @@ abstract class ShareTestCase extends TestCase {
 	/** @var list<array{int, string, array<int>}> */
 	protected array $scheduled = array();
 
+	/** @var list<array{string, array<int>}> */
+	protected array $cleared = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -62,6 +65,12 @@ abstract class ShareTestCase extends TestCase {
 			function ( $k, $v ) {
 				$this->options[ 'transient_' . $k ] = $v;
 				return true;
+			}
+		);
+		Functions\when( 'wp_clear_scheduled_hook' )->alias(
+			function ( $hook, $args ) {
+				$this->cleared[] = array( $hook, $args );
+				return 1;
 			}
 		);
 		Functions\when( 'wp_schedule_single_event' )->alias(
