@@ -7,6 +7,7 @@
 
 namespace Hoolaha\Share;
 
+use Hoolaha\Activity\Explain;
 use Hoolaha\Activity\Log;
 use Hoolaha\Connection\Connection_Status;
 use Hoolaha\Data;
@@ -45,7 +46,7 @@ class Share_Retry {
 	}
 
 	/** Seconds after which a waiting share counts as lost: longer than the longest backoff. */
-	private const STALE = 7200;
+	public const STALE = 7200;
 
 	/**
 	 * Whether a stored result may be sent again. A waiting share that never ran
@@ -92,7 +93,7 @@ class Share_Retry {
 		Share_Result::put( $post_id, Share_Result::SCHEDULED, Share_Result::POSTED === $result['status'] ? array() : $result['channels'], '', 0, $result['post_id'] );
 		// Replaces a lost job that is still queued in the past: it would run next to this one and call Hoolaha twice.
 		Share_Job::schedule( $post_id, 0 );
-		Log::add( Log::TYPE_SHARE, sprintf( /* translators: %d: WordPress post ID. */ __( 'Retry of post %d queued', 'hoolaha' ), $post_id ) );
+		Log::add( Log::TYPE_SHARE, sprintf( /* translators: %s: post title. */ __( 'Sharing "%s" will be tried again shortly.', 'hoolaha' ), Explain::clip( get_the_title( $post_id ) ) ) );
 		return true;
 	}
 }

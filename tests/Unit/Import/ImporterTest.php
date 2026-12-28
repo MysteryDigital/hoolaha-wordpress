@@ -334,7 +334,7 @@ final class ImporterTest extends TestCase {
 		$this->logged = array();
 		$this->importer( array(), array(), array(), null, Api_Exception::from_response( 404 ) )->import( self::BRAND, 's' );
 		$this->assertCount( 1, $this->logged );
-		$this->assertStringContainsString( 'failed', $this->logged[0] );
+		$this->assertStringContainsString( 'Importing the article "s" failed: Hoolaha no longer has that item.', $this->logged[0] );
 	}
 
 	public function test_an_existing_post_is_not_logged_again(): void {

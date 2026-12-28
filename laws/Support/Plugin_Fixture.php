@@ -624,6 +624,12 @@ final class Plugin_Fixture
         $this->wp->constants['HOOLAHA_API_BASE_URL'] = $on;
     }
 
+    /** Whether wp-config.php defines DISABLE_WP_CRON (true), WP_HTTP_BLOCK_EXTERNAL (true, with an allowed-hosts list that lacks Hoolaha). */
+    public function define_constant(string $name, bool $on): void
+    {
+        $this->wp->constants[$name] = $on;
+    }
+
     /** Whether WP_DEBUG_LOG is on. The plugin then writes its debug lines to $wp->log. */
     public function debug_log(bool $on): void
     {

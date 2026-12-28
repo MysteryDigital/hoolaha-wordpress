@@ -78,7 +78,7 @@ class Auto_Import {
 		try {
 			$list = $this->articles->list_articles( $brand );
 		} catch ( Api_Exception $e ) {
-			Log::add( Log::TYPE_IMPORT, sprintf( /* translators: %s: short error code such as unreachable. */ __( 'Automatic import stopped: %s.', 'hoolaha' ), $e->reason() ) );
+			Log::problem( Log::TYPE_IMPORT, __( 'Automatic import stopped', 'hoolaha' ), $e->reason() );
 			return;
 		}
 

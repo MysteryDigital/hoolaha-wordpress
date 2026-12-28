@@ -191,7 +191,9 @@ final class ScreenOutputLaw extends Law
             $this->assertSame(0, $xp->query('//script|//iframe|//object|//embed')->length, "E5: no script or frame element on {$where}.");
             foreach ($xp->query('//*') as $el) {
                 foreach ($el->attributes as $attr) {
-                    $this->assertFalse(str_starts_with(strtolower($attr->name), 'on'), "E5: no event handler attribute ({$attr->name}) on {$where}.");
+                    // F4: the one fixed handler is the bug report box selecting its own text; nothing from data can add another.
+                    $select_all = $el->nodeName === 'textarea' && $attr->name === 'onfocus' && $attr->value === 'this.select()' && $el->getAttribute('id') === 'hoolaha-bug-report';
+                    $this->assertTrue($select_all || ! str_starts_with(strtolower($attr->name), 'on'), "E5: no event handler attribute ({$attr->name}) on {$where}.");
                     if (in_array($attr->name, ['href', 'src', 'action'], true)) {
                         $this->assertDoesNotMatchRegularExpression('/^\s*(javascript|data):/i', $attr->value, "E5: no script URL on {$where}.");
                     }

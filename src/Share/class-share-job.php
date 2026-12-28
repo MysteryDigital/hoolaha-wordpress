@@ -7,6 +7,7 @@
 
 namespace Hoolaha\Share;
 
+use Hoolaha\Activity\Explain;
 use Hoolaha\Activity\Log;
 use Hoolaha\Api\Api_Exception;
 use Hoolaha\Api\Publish_Api;
@@ -83,14 +84,15 @@ class Share_Job {
 				Share_Result::clear( $post_id );
 			} else {
 				// A retry was queued and then the post changed: say so instead of waiting for ever.
-				$this->store( $post_id, Share_Result::FAILED, $current['channels'], __( 'This post can no longer be shared.', 'hoolaha' ), 0, $current['post_id'] );
+				$this->store( $post_id, Share_Result::FAILED, $current['channels'], __( 'This post can no longer be shared.', 'hoolaha' ), 0, $current['post_id'], 'not_shareable' );
 			}
 			return;
 		}
 
 		$brand = (string) get_option( Data::OPTION_BRAND_ID, '' );
 		if ( '' === $brand || ! $this->status->share_enabled() ) {
-			$this->store( $post_id, Share_Result::FAILED, $current['channels'], __( 'Hoolaha is not connected for sharing.', 'hoolaha' ), 0, $current['post_id'] );
+			$code = '' === $brand ? 'brand_missing' : ( Connection_Status::NONE === $this->status->state() ? 'no_key' : 'scope_missing_share' );
+			$this->store( $post_id, Share_Result::FAILED, $current['channels'], __( 'Hoolaha is not connected for sharing.', 'hoolaha' ), 0, $current['post_id'], $code );
 			return;
 		}
 
@@ -117,7 +119,7 @@ class Share_Job {
 			);
 		}
 		if ( array() === $send ) {
-			$this->store( $post_id, Share_Result::FAILED, self::merge( $current['channels'], $gone ), __( 'Channel no longer connected.', 'hoolaha' ), 0, $current['post_id'] );
+			$this->store( $post_id, Share_Result::FAILED, self::merge( $current['channels'], $gone ), __( 'Channel no longer connected.', 'hoolaha' ), 0, $current['post_id'], 'channel_no_longer_connected', $platforms );
 			return;
 		}
 
@@ -132,7 +134,7 @@ class Share_Job {
 					Share_Result::bump_rev( $post_id );
 					continue;
 				}
-				$this->fail( $post_id, $e, $current );
+				$this->fail( $post_id, $e, $current, $send );
 				return;
 			}
 			break;
@@ -148,19 +150,33 @@ class Share_Job {
 	}
 
 	/**
+	 * Cause code of a failed call, for the log.
+	 *
+	 * @param Api_Exception $e Error.
+	 */
+	private static function code_for( Api_Exception $e ): string {
+		if ( Api_Exception::QUOTA_EXCEEDED === $e->reason() ) {
+			return 'share_cap_reached';
+		}
+		return 'channel_not_connected' === $e->error_code() ? 'channel_no_longer_connected' : $e->reason();
+	}
+
+	/**
 	 * Back off on a retryable error, else store the failure.
 	 *
 	 * @param int           $post_id Post ID.
 	 * @param Api_Exception $e       Error.
 	 * @phpstan-param Result $current
 	 * @param array         $current Result before this call.
+	 * @phpstan-param list<string> $send
+	 * @param array         $send    Platforms of this call.
 	 */
-	private function fail( int $post_id, Api_Exception $e, array $current ): void {
+	private function fail( int $post_id, Api_Exception $e, array $current, array $send ): void {
 		$failures = $current['attempts'] + 1;
 		$channels = $current['channels'];
 		$remote   = $current['post_id'];
 		if ( $e->is_retryable() && $failures <= count( self::BACKOFF ) ) {
-			$this->store( $post_id, Share_Result::RETRYING, $channels, $e->user_message(), $failures, $remote );
+			$this->store( $post_id, Share_Result::RETRYING, $channels, $e->user_message(), $failures, $remote, self::code_for( $e ), $send );
 			self::schedule( $post_id, self::BACKOFF[ $failures - 1 ] * MINUTE_IN_SECONDS );
 			return;
 		}
@@ -168,7 +184,7 @@ class Share_Job {
 			$this->status->check();
 			// Shows the revoked-key notice (A5).
 		}
-		$this->store( $post_id, Share_Result::FAILED, $channels, $e->user_message(), $failures, $remote );
+		$this->store( $post_id, Share_Result::FAILED, $channels, $e->user_message(), $failures, $remote, self::code_for( $e ), $send );
 	}
 
 	/**
@@ -181,11 +197,75 @@ class Share_Job {
 	 * @param string $message   Translated, safe text.
 	 * @param int    $attempts  Failed calls so far.
 	 * @param string $remote_id Hoolaha post ID.
+	 * @param string $code      Cause code when the whole call failed, '' to read it from the channel outcomes.
+	 * @phpstan-param list<string> $targets
+	 * @param array  $targets Platforms the call was for, for the log sentence.
 	 */
-	private function store( int $post_id, string $status, array $channels, string $message, int $attempts, string $remote_id ): void {
+	private function store( int $post_id, string $status, array $channels, string $message, int $attempts, string $remote_id, string $code = '', array $targets = array() ): void {
 		Share_Result::put( $post_id, $status, $channels, $message, $attempts, $remote_id );
-		/* translators: 1: WordPress post ID, 2: outcome such as Shared. */
-		Log::add( Log::TYPE_SHARE, sprintf( __( 'Share of post %1$d: %2$s', 'hoolaha' ), $post_id, Share_Meta_Box::status_label( $status ) ) );
+		$this->log_outcome( $post_id, $status, $channels, $code, $targets );
+	}
+
+	/**
+	 * One plain sentence per attempt, worded from Explain.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $status  Share_Result status.
+	 * @phpstan-param list<Outcome> $channels
+	 * @param array  $channels Per channel outcome.
+	 * @param string $code    Cause code, or ''.
+	 * @phpstan-param list<string> $targets
+	 * @param array  $targets Platforms of the call.
+	 */
+	private function log_outcome( int $post_id, string $status, array $channels, string $code, array $targets ): void {
+		$title = Explain::clip( get_the_title( $post_id ) );
+		$names = static fn( array $platforms ): string => implode( ', ', array_map( static fn( string $p ): string => Share_Settings::labels()[ $p ] ?? $p, $platforms ) );
+		// The first channel that did not post names the cause of a partial result.
+		foreach ( '' === $code ? $channels : array() as $c ) {
+			if ( 'failed' === $c['status'] ) {
+				$code    = 'channel_not_connected' === $c['error_code'] ? 'channel_no_longer_connected' : 'share_failed';
+				$targets = array( $c['platform'] );
+				break;
+			}
+		}
+		foreach ( '' === $code ? $channels : array() as $c ) {
+			if ( 'skipped' === $c['status'] ) {
+				$code    = Share_Result::CHANNEL_GONE === $c['reason'] ? 'channel_no_longer_connected' : 'channel_skipped';
+				$targets = array( $c['platform'] );
+				break;
+			}
+		}
+		if ( '' === $code && in_array( $status, array( Share_Result::FAILED, Share_Result::PARTIAL ), true ) ) {
+			$code = 'share_failed';
+		}
+		if ( '' === $code ) {
+			$posted = array_column( array_filter( $channels, static fn( array $c ): bool => 'posted' === $c['status'] ), 'platform' );
+			if ( Share_Result::QUEUED === $status ) {
+				/* translators: 1: post title, 2: channel names such as LinkedIn, X. */
+				$message = sprintf( __( 'Hoolaha accepted "%1$s" and will post it to %2$s.', 'hoolaha' ), $title, $names( array_column( $channels, 'platform' ) ) );
+			} else {
+				/* translators: 1: post title, 2: channel names such as LinkedIn, X. */
+				$message = sprintf( __( 'Shared "%1$s" to %2$s.', 'hoolaha' ), $title, $names( $posted ) );
+			}
+			Log::add( Log::TYPE_SHARE, $message );
+			return;
+		}
+		$skipped = 'channel_skipped' === $code;
+		if ( array() === $targets && $skipped ) {
+			/* translators: %s: post title. */
+			$subject = sprintf( __( 'Sharing "%s" was skipped', 'hoolaha' ), $title );
+		} elseif ( array() === $targets ) {
+			/* translators: %s: post title. */
+			$subject = sprintf( __( 'Sharing "%s" failed', 'hoolaha' ), $title );
+		} elseif ( $skipped ) {
+			/* translators: 1: post title, 2: channel names such as LinkedIn, X. */
+			$subject = sprintf( __( 'Sharing "%1$s" to %2$s was skipped', 'hoolaha' ), $title, $names( $targets ) );
+		} else {
+			/* translators: 1: post title, 2: channel names such as LinkedIn, X. */
+			$subject = sprintf( __( 'Sharing "%1$s" to %2$s failed', 'hoolaha' ), $title, $names( $targets ) );
+		}
+		// A share that will be tried again is a warning, not yet a problem.
+		Log::problem( Log::TYPE_SHARE, $subject, $code, Share_Result::RETRYING === $status ? Explain::WARNING : null );
 	}
 
 	/**

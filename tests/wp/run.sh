@@ -280,7 +280,10 @@ has 'the privacy policy text is offered' "$BODY" 'This site can connect to Hoola
 get "$ADMIN" '/wp-admin/tools.php?page=hoolaha-activity'
 eq 'activity log: 200' 200 "$STATUS"
 has 'activity log lists an import' "$BODY" 'Imported &quot;Alpha Article&quot; as draft.'
-has 'activity log lists a share' "$BODY" 'Share'
+has 'activity log lists a share' "$BODY" 'Shared &quot;Shared post&quot; to LinkedIn, Bluesky.'
+has 'the activity screen has the health panel' "$BODY" 'Hoolaha health'
+has 'WP-Cron is switched off here, and the panel says so' "$BODY" '<code>cron_disabled</code>'
+has 'a finding says why and what to do' "$BODY" 'Why this happens'
 
 # Revoked key --------------------------------------------------------------------------------------------------------
 echo '== revoked key'
@@ -301,9 +304,47 @@ eq 'the site still publishes' 201 "$STATUS"
 eq 'but no share is queued' "$BEFORE" "$(cron_count)"
 get "$ADMIN" '/wp-admin/options-general.php?page=hoolaha'
 has 'Settings says the key is invalid' "$BODY" 'Invalid or revoked key'
+has 'Settings > Hoolaha counts the findings in words' "$BODY" 'Hoolaha health:'
+
+echo '== health panel and bug report'
+get "$ADMIN" '/wp-admin/tools.php?page=hoolaha-activity'
+eq 'activity screen: 200' 200 "$STATUS"
+has 'the health panel shows the refused key' "$BODY" '<code>unauthorized</code>'
+has 'in plain words' "$BODY" 'Hoolaha does not accept your connection key'
+has 'the level is a word' "$BODY" '<strong>Problem</strong>'
+has 'the bug report box is there' "$BODY" 'id="hoolaha-bug-report"'
+has 'it is read-only' "$BODY" 'readonly'
+has 'the screen says nothing is sent' "$BODY" 'Nothing is sent anywhere'
+lacks 'no upload field' "$BODY" 'type="file"'
+eq 'the only form on the screen clears the log' 1 "$(grep -o '<form' <<<"$BODY" | wc -l | tr -d ' ')"
+REPORT=$(perl -0ne 'print $1 if /<textarea id="hoolaha-bug-report"[^>]*>(.*?)<\/textarea>/s' <<<"$BODY")
+has 'the report has its sections' "$REPORT" '== Recent log =='
+has 'the report names the problem with its code' "$REPORT" 'unauthorized: Hoolaha does not accept your connection key'
+has 'the report knows WP-Cron is off' "$REPORT" 'DISABLE_WP_CRON: yes'
+lacks 'the page never holds the key' "$BODY" "$KEY"
+lacks 'the report never holds the key' "$REPORT" "$KEY"
+lacks 'the report never holds a masked key' "$REPORT" '****1234'
+lacks 'the report never holds the site address' "$REPORT" "$BASE"
+lacks 'the report never holds the site host' "$REPORT" 'localhost'
+lacks 'the report never holds an email address' "$REPORT" '@example.test'
+NONCE=$(nonce_action hoolaha_clear_log)
+matches 'the clear form carries a nonce' "$NONCE" '^[0-9a-f]{10}$'
+LOG_BEFORE=$(wp eval 'echo count((array) get_option("hoolaha_activity_log"));')
+if [ "$LOG_BEFORE" -gt 0 ]; then ok "the log has $LOG_BEFORE entries before clearing"; else no 'the log has entries before clearing'; fi
+post "$CONTRIB" /wp-admin/admin-post.php -d action=hoolaha_clear_log -d "_wpnonce=$NONCE"
+eq 'a contributor cannot clear the log' 403 "$STATUS"
+post "$ADMIN" /wp-admin/admin-post.php -d action=hoolaha_clear_log -d "_wpnonce=bad$NONCE"
+eq 'a bad nonce cannot clear the log' 403 "$STATUS"
+eq 'the log is still there' "$LOG_BEFORE" "$(wp eval 'echo count((array) get_option("hoolaha_activity_log"));')"
+post "$ADMIN" /wp-admin/admin-post.php -d action=hoolaha_clear_log -d "_wpnonce=$NONCE"
+eq 'an administrator clears the log' 302 "$STATUS"
+has 'and lands back on the screen' "$LOCATION" 'hoolaha-activity'
+eq 'the log option is gone' gone "$(wp eval 'echo false === get_option("hoolaha_activity_log") ? "gone" : "kept";')"
+eq 'clearing left the key alone' "$KEY" "$(wp option get hoolaha_api_key)"
 
 # The key works again, so the data for the uninstall check is all present
 fake '$f->restore_key("'"$KEY"'");'
+get "$ADMIN" '/wp-admin/options-general.php?page=hoolaha'
 NONCE=$(nonce_action hoolaha_check_connection)
 post "$ADMIN" /wp-admin/admin-post.php -d action=hoolaha_check_connection -d "_wpnonce=$NONCE" >/dev/null
 rest_post "$ADMIN" "$AN" '{"title":"Pending at uninstall","content":"x","status":"publish"}'
