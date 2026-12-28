@@ -6,6 +6,8 @@
 	<exclude-pattern>/.claude/*</exclude-pattern>
 	<!-- Laws are PSR-12 test harness code, not plugin code. -->
 	<exclude-pattern>/laws/*</exclude-pattern>
+	<!-- The real-WordPress test fixture (tests/wp) is a harness too. -->
+	<exclude-pattern>/tests/wp/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg value="ps"/>

@@ -45,3 +45,7 @@ pot: build
 # Open a shell in the container
 shell: build
     docker run --rm -it -u $(id -u):$(id -g) -v $PWD:/app {{image}} bash
+
+# Run the plugin in real WordPress (Docker Compose: WordPress, MariaDB, WP-CLI). Always tears down.
+wp-test:
+    bash tests/wp/run.sh
