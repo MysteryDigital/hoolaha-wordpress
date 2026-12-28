@@ -28,6 +28,9 @@ class Plugin {
 			$keys = new Connection\Key_Store( $credentials );
 			( new Admin\Settings( $credentials, $keys, $status, $articles ) )->register();
 			( new Admin\Notices( $status ) )->register();
+			( new Admin\Site_Health( $credentials, $status ) )->register();
+			( new Admin\Privacy_Policy() )->register();
+			( new Activity\Log_Screen() )->register();
 			// A key set by the HOOLAHA_API_KEY constant has no cached state until the first probe.
 			add_action(
 				'admin_init',

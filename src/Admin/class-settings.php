@@ -96,10 +96,10 @@ class Settings {
 		register_setting(
 			self::GROUP,
 			self::OPTION_KEY,
+			// No 'default': core re-adds an option whose value equals its registered default, and that resets the autoload flag (E1).
 			array(
 				'type'              => 'string',
 				'sanitize_callback' => array( $this, 'sanitize_key_value' ),
-				'default'           => '',
 			)
 		);
 		register_setting(
@@ -235,11 +235,11 @@ class Settings {
 			return;
 		}
 		printf(
-			'<input type="password" class="regular-text" id="%1$s" name="%1$s" value="" autocomplete="off" placeholder="%2$s" />',
+			'<input type="password" class="regular-text" id="%1$s" name="%1$s" value="" autocomplete="off" placeholder="%2$s" aria-describedby="hoolaha_api_key_help" />',
 			esc_attr( self::OPTION_KEY ),
 			esc_attr( $this->credentials->has_key() ? __( 'Saved. Leave blank to keep.', 'hoolaha' ) : '' )
 		);
-		echo '<p class="description">' . sprintf(
+		echo '<p class="description" id="hoolaha_api_key_help">' . sprintf(
 			/* translators: %s: link to the Hoolaha API key page. */
 			esc_html__( 'Create a key with the articlefactory scope to import articles and the publish scope to share posts. %s', 'hoolaha' ),
 			'<a href="' . esc_url( Urls::api_keys() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Create an API key', 'hoolaha' ) . '</a>'
@@ -252,11 +252,11 @@ class Settings {
 	public function render_brand_field(): void {
 		$brand = (string) get_option( Data::OPTION_BRAND_ID, '' );
 		printf(
-			'<input type="text" class="regular-text code" id="%1$s" name="%1$s" value="%2$s" autocomplete="off" />',
+			'<input type="text" class="regular-text code" id="%1$s" name="%1$s" value="%2$s" autocomplete="off" aria-describedby="hoolaha_brand_id_help" />',
 			esc_attr( Data::OPTION_BRAND_ID ),
 			esc_attr( $brand )
 		);
-		echo '<p class="description">' . sprintf(
+		echo '<p class="description" id="hoolaha_brand_id_help">' . sprintf(
 			/* translators: %s: link to the Hoolaha article factory page. */
 			esc_html__( 'The brand whose articles this site imports and whose channels it shares to. %s', 'hoolaha' ),
 			'<a href="' . esc_url( Urls::article_factory( $brand ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Find the brand ID in Hoolaha (Integration tab)', 'hoolaha' ) . '</a>'
@@ -300,7 +300,7 @@ class Settings {
 		);
 		$code     = isset( $_GET['hoolaha_notice'] ) && is_string( $_GET['hoolaha_notice'] ) ? sanitize_key( wp_unslash( $_GET['hoolaha_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only message selector.
 		if ( isset( $messages[ $code ] ) ) {
-			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( $messages[ $code ] ) . '</p></div>';
+			echo '<div class="notice notice-info is-dismissible" role="status"><p>' . esc_html( $messages[ $code ] ) . '</p></div>';
 		}
 	}
 
