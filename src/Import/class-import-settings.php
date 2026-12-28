@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Option Data::OPTION_IMPORT_SETTINGS, edited on Settings > Hoolaha.
  *
- * @phpstan-type Settings array{status: string, author: int, category: int, tags: string, disclosure_enabled: bool, disclosure_text: string, disclosure_position: string}
+ * @phpstan-type Settings array{status: string, author: int, category: int, tags: string, disclosure_enabled: bool, disclosure_text: string, disclosure_position: string, auto_import: bool}
  */
 class Import_Settings {
 
@@ -47,6 +47,7 @@ class Import_Settings {
 			'disclosure_enabled'  => __( 'AI disclosure', 'hoolaha' ),
 			'disclosure_text'     => __( 'Disclosure text', 'hoolaha' ),
 			'disclosure_position' => __( 'Disclosure position', 'hoolaha' ),
+			'auto_import'         => __( 'Automatic import', 'hoolaha' ),
 		) as $key => $label ) {
 			add_settings_field(
 				'hoolaha_import_' . $key,
@@ -76,6 +77,7 @@ class Import_Settings {
 			'disclosure_enabled'  => false,
 			'disclosure_text'     => __( 'This article was written with the help of AI.', 'hoolaha' ),
 			'disclosure_position' => 'bottom',
+			'auto_import'         => false,
 		);
 	}
 
@@ -127,6 +129,7 @@ class Import_Settings {
 			'disclosure_enabled'  => ! empty( $input['disclosure_enabled'] ),
 			'disclosure_text'     => '' === $text ? $defaults['disclosure_text'] : $text,
 			'disclosure_position' => isset( $input['disclosure_position'] ) && 'top' === $input['disclosure_position'] ? 'top' : 'bottom',
+			'auto_import'         => ! empty( $input['auto_import'] ),
 		);
 	}
 
@@ -143,7 +146,7 @@ class Import_Settings {
 
 		switch ( $key ) {
 			case 'status':
-				echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">';
+				echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" aria-describedby="' . esc_attr( $id ) . '_help">';
 				$labels = array(
 					'draft'   => __( 'Draft', 'hoolaha' ),
 					'pending' => __( 'Pending review', 'hoolaha' ),
@@ -152,7 +155,7 @@ class Import_Settings {
 				foreach ( $labels as $status => $label ) {
 					echo '<option value="' . esc_attr( $status ) . '"' . selected( $value['status'], $status, false ) . '>' . esc_html( $label ) . '</option>';
 				}
-				echo '</select><p class="description">' . esc_html__( 'Imported articles are drafts unless you choose otherwise here.', 'hoolaha' ) . '</p>';
+				echo '</select><p class="description" id="' . esc_attr( $id ) . '_help">' . esc_html__( 'Imported articles are drafts unless you choose otherwise here.', 'hoolaha' ) . '</p>';
 				break;
 			case 'author':
 				wp_dropdown_users(
@@ -177,8 +180,8 @@ class Import_Settings {
 				);
 				break;
 			case 'tags':
-				echo '<input type="text" class="regular-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value['tags'] ) . '" />';
-				echo '<p class="description">' . esc_html__( 'Separate tags with commas.', 'hoolaha' ) . '</p>';
+				echo '<input type="text" class="regular-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value['tags'] ) . '" aria-describedby="' . esc_attr( $id ) . '_help" />';
+				echo '<p class="description" id="' . esc_attr( $id ) . '_help">' . esc_html__( 'Separate tags with commas.', 'hoolaha' ) . '</p>';
 				break;
 			case 'disclosure_enabled':
 				echo '<label><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . checked( $value['disclosure_enabled'], true, false ) . ' /> ';
@@ -192,6 +195,11 @@ class Import_Settings {
 				echo '<option value="top"' . selected( $value['disclosure_position'], 'top', false ) . '>' . esc_html__( 'Top of the article', 'hoolaha' ) . '</option>';
 				echo '<option value="bottom"' . selected( $value['disclosure_position'], 'bottom', false ) . '>' . esc_html__( 'Bottom of the article', 'hoolaha' ) . '</option>';
 				echo '</select>';
+				break;
+			case 'auto_import':
+				echo '<label><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . checked( $value['auto_import'], true, false ) . ' aria-describedby="' . esc_attr( $id ) . '_help" /> ';
+				echo esc_html__( 'Check for new articles every hour', 'hoolaha' ) . '</label>';
+				echo '<p class="description" id="' . esc_attr( $id ) . '_help">' . esc_html__( 'New articles are imported as drafts, at most 5 an hour, whatever the post status above. Nothing is published for you.', 'hoolaha' ) . '</p>';
 				break;
 		}//end switch
 	}

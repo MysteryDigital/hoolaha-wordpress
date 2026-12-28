@@ -72,7 +72,7 @@ class Media_Sideload {
 
 		$id = media_handle_sideload(
 			array(
-				'name'     => sanitize_file_name( sanitize_title( $title ) . '.' . self::TYPES[ $mime ] ),
+				'name'     => sanitize_file_name( ( '' === sanitize_title( $title ) ? 'cover' : sanitize_title( $title ) ) . '.' . self::TYPES[ $mime ] ),
 				'tmp_name' => $tmp,
 			),
 			$post_id,

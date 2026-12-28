@@ -130,4 +130,10 @@ final class ImportSettingsTest extends TestCase {
 		$this->assertNotSame( '', $s['disclosure_text'] );
 		$this->assertSame( 'bottom', $s['disclosure_position'] );
 	}
+
+	public function test_auto_import_is_off_by_default_and_follows_the_checkbox(): void {
+		$this->assertFalse( Import_Settings::defaults()['auto_import'] );
+		$this->assertFalse( ( new Import_Settings() )->sanitize( array() )['auto_import'] );
+		$this->assertTrue( ( new Import_Settings() )->sanitize( array( 'auto_import' => '1' ) )['auto_import'] );
+	}
 }

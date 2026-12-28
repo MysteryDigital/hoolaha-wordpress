@@ -20,8 +20,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Articles_Screen {
 
-	public const ACTION = 'hoolaha_import_article';
-	public const SLUG   = 'hoolaha-articles';
+	public const ACTION      = 'hoolaha_import_article';
+	public const BULK_ACTION = 'hoolaha_bulk_import';
+	public const SLUG        = 'hoolaha-articles';
+	/** One request imports each article with a download or two; more would run into the PHP time limit. */
+	public const BULK_MAX = 20;
 
 	/**
 	 * Store dependencies.
@@ -36,6 +39,7 @@ class Articles_Screen {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_page' ) );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle_import' ) );
+		add_action( 'admin_post_' . self::BULK_ACTION, array( $this, 'handle_bulk' ) );
 	}
 
 	/** Submenu of Posts. */
@@ -69,6 +73,71 @@ class Articles_Screen {
 			$this->note_revoked( str_replace( 'hoolaha_api_', '', (string) $post_id->get_error_code() ) );
 			$this->fail( $post_id->get_error_message() );
 		}
+		$this->finish( $list );
+	}
+
+	/** Admin-post handler for the bulk action: every article goes through Importer::import() like a single import. */
+	public function handle_bulk(): void {
+		check_admin_referer( self::BULK_ACTION );
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'You are not allowed to import articles.', 'hoolaha' ), '', array( 'response' => 403 ) );
+		}
+
+		$list = admin_url( 'edit.php?page=' . self::SLUG );
+		$id   = (string) get_option( Data::OPTION_BRAND_ID, '' );
+		if ( ! $this->status->articles_enabled() ) {
+			$this->fail( __( 'Connect Hoolaha with an article factory key first.', 'hoolaha' ) );
+			$this->finish( $list );
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each item is sanitized and checked against the slug alphabet below.
+		$raw   = isset( $_POST['slugs'] ) && is_array( $_POST['slugs'] ) ? wp_unslash( $_POST['slugs'] ) : array();
+		$slugs = array();
+		foreach ( (array) $raw as $item ) {
+			if ( ! is_string( $item ) ) {
+				continue;
+			}
+			$slug = sanitize_text_field( $item );
+			// Same alphabet as the single import.
+			if ( preg_match( '/^[\p{L}\p{N}-]+$/u', $slug ) ) {
+				$slugs[ $slug ] = $slug;
+			}
+		}
+		if ( ! $slugs ) {
+			$this->fail( __( 'Select at least one article to import.', 'hoolaha' ) );
+			$this->finish( $list );
+			return;
+		}
+
+		$lines = array();
+		foreach ( array_slice( array_values( $slugs ), 0, self::BULK_MAX ) as $slug ) {
+			if ( $this->importer->find_posts( $id, $slug ) ) {
+				/* translators: %s: article slug. */
+				$lines[] = sprintf( __( '%s: already imported, left as it is.', 'hoolaha' ), $slug );
+				continue;
+			}
+			$post_id = $this->importer->import( $id, $slug );
+			if ( ! is_wp_error( $post_id ) ) {
+				/* translators: %s: article slug. */
+				$lines[] = sprintf( __( '%s: imported.', 'hoolaha' ), $slug );
+				continue;
+			}
+			/* translators: 1: article slug, 2: reason. */
+			$lines[] = sprintf( __( '%1$s: not imported. %2$s', 'hoolaha' ), $slug, $post_id->get_error_message() );
+			$reason  = str_replace( 'hoolaha_api_', '', (string) $post_id->get_error_code() );
+			$this->note_revoked( $reason );
+			if ( $reason !== (string) $post_id->get_error_code() && Api_Exception::NOT_FOUND !== $reason ) {
+				// Hoolaha itself failed (key, outage, rate limit): the next ones would fail the same way.
+				$lines[] = __( 'Stopped here. The remaining articles were not tried.', 'hoolaha' );
+				break;
+			}
+		}//end foreach
+		if ( count( $slugs ) > self::BULK_MAX ) {
+			/* translators: %d: most articles per bulk import. */
+			$lines[] = sprintf( __( 'Only the first %d articles were imported. Select the rest again.', 'hoolaha' ), self::BULK_MAX );
+		}
+		set_transient( 'hoolaha_import_summary_' . get_current_user_id(), $lines, MINUTE_IN_SECONDS );
 		$this->finish( $list );
 	}
 
@@ -114,7 +183,7 @@ class Articles_Screen {
 		$err = get_transient( $key );
 		if ( is_string( $err ) && '' !== $err ) {
 			delete_transient( $key );
-			echo '<div class="notice notice-error"><p>' . esc_html( $err ) . '</p></div>';
+			echo '<div class="notice notice-error" role="alert"><p>' . esc_html( $err ) . '</p></div>';
 		}
 
 		$brand    = (string) get_option( Data::OPTION_BRAND_ID, '' );
@@ -150,19 +219,117 @@ class Articles_Screen {
 		}
 
 		$this->quota_notice( $brand );
+		$this->summary_notice();
 
 		if ( ! $articles ) {
-			$this->notice( 'info', __( 'No articles were found for this brand ID. Check the ID, or write an article in Hoolaha first.', 'hoolaha' ), Urls::article_factory( $brand ), __( 'Open the article factory', 'hoolaha' ) );
+			// Hoolaha answers an unknown brand ID exactly like a brand without articles, so the screen cannot tell which it is.
+			$this->notice( 'info', __( 'No articles were found. The brand ID may be wrong, or this brand has no published articles yet. Check the ID in the settings, or write an article in Hoolaha first.', 'hoolaha' ), Urls::article_factory( $brand ), __( 'Open the article factory', 'hoolaha' ) );
+			echo '</div>';
+			return;
+		}
+
+		$range    = $this->date_range();
+		$articles = array_values( array_filter( $articles, fn( array $a ): bool => $this->in_range( $a['published_at'], $range ) ) );
+		$this->filter_form( $range );
+		if ( ! $articles ) {
+			$this->notice( 'info', __( 'No articles were published in this period.', 'hoolaha' ), admin_url( 'edit.php?page=' . self::SLUG ), __( 'Show all articles', 'hoolaha' ) );
 			echo '</div>';
 			return;
 		}
 
 		$posts = $this->importer->posts_by_slug( $brand );
-		echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Articles from Hoolaha', 'hoolaha' ) . '</caption><thead><tr><th>' . esc_html__( 'Title', 'hoolaha' ) . '</th><th>' . esc_html__( 'Published', 'hoolaha' ) . '</th><th>' . esc_html__( 'Status', 'hoolaha' ) . '</th><th>' . esc_html__( 'Action', 'hoolaha' ) . '</th></tr></thead><tbody>';
+		// The checkboxes belong to this form through their form attribute: a form inside a form is not valid HTML, and each row has its own.
+		echo '<form id="hoolaha-bulk" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( self::BULK_ACTION );
+		echo '<input type="hidden" name="action" value="' . esc_attr( self::BULK_ACTION ) . '" />';
+		submit_button( __( 'Import selected', 'hoolaha' ), 'secondary', 'submit', false );
+		/* translators: %d: most articles per bulk import. */
+		echo ' <span class="description">' . esc_html( sprintf( __( 'Up to %d at a time. Articles you already imported are left as they are.', 'hoolaha' ), self::BULK_MAX ) ) . '</span></form>';
+		echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Articles from Hoolaha', 'hoolaha' ) . '</caption><thead><tr><td class="check-column"></td><th scope="col">' . esc_html__( 'Title', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Published', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Status', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Action', 'hoolaha' ) . '</th></tr></thead><tbody>';
 		foreach ( $articles as $article ) {
 			$this->row( $article, $posts[ $article['slug'] ] ?? array() );
 		}
 		echo '</tbody></table></div>';
+	}
+
+	/** The per-article result of the last bulk import, shown once. */
+	private function summary_notice(): void {
+		$key   = 'hoolaha_import_summary_' . get_current_user_id();
+		$lines = get_transient( $key );
+		if ( ! is_array( $lines ) || ! $lines ) {
+			return;
+		}
+		delete_transient( $key );
+		echo '<div class="notice notice-info" role="status"><p>' . esc_html__( 'Bulk import finished.', 'hoolaha' ) . '</p><ul>';
+		foreach ( $lines as $line ) {
+			if ( is_string( $line ) ) {
+				echo '<li>' . esc_html( $line ) . '</li>';
+			}
+		}
+		echo '</ul></div>';
+	}
+
+	/**
+	 * The date filter from the query string. A date that is not a real Y-m-d is ignored and says so.
+	 *
+	 * @return array{from: string, to: string}
+	 */
+	private function date_range(): array {
+		$range = array(
+			'from' => '',
+			'to'   => '',
+		);
+		foreach ( array_keys( $range ) as $name ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter.
+			$value = isset( $_GET[ $name ] ) && is_string( $_GET[ $name ] ) ? sanitize_text_field( wp_unslash( $_GET[ $name ] ) ) : '';
+			if ( '' === $value ) {
+				continue;
+			}
+			if ( 1 === preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+				$range[ $name ] = $value;
+			} else {
+				$this->notice_text( 'error', __( 'That date is not valid. Use the format year-month-day, for example 2026-01-31.', 'hoolaha' ) );
+			}
+		}
+		if ( '' !== $range['from'] && '' !== $range['to'] && $range['from'] > $range['to'] ) {
+			$this->notice_text( 'error', __( 'The "from" date is after the "to" date, so the filter was ignored.', 'hoolaha' ) );
+			return array(
+				'from' => '',
+				'to'   => '',
+			);
+		}
+		return $range;
+	}
+
+	/**
+	 * Whether an article falls in the range, by the day it shows on the screen. Without a date it only shows when no filter is set.
+	 *
+	 * @param string|null                     $published_at Article date.
+	 * @param array{from: string, to: string} $range        Filter.
+	 */
+	private function in_range( ?string $published_at, array $range ): bool {
+		if ( '' === $range['from'] && '' === $range['to'] ) {
+			return true;
+		}
+		$when = $published_at ? strtotime( $published_at ) : false;
+		if ( false === $when ) {
+			return false;
+		}
+		$day = (string) wp_date( 'Y-m-d', $when );
+		return ( '' === $range['from'] || $day >= $range['from'] ) && ( '' === $range['to'] || $day <= $range['to'] );
+	}
+
+	/**
+	 * The from and to form: a GET form, nothing to change.
+	 *
+	 * @param array{from: string, to: string} $range Current filter.
+	 */
+	private function filter_form( array $range ): void {
+		echo '<form method="get" action="' . esc_url( admin_url( 'edit.php' ) ) . '"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '" />';
+		echo '<label for="hoolaha-from">' . esc_html__( 'Published from', 'hoolaha' ) . '</label> <input type="date" id="hoolaha-from" name="from" value="' . esc_attr( $range['from'] ) . '" /> ';
+		echo '<label for="hoolaha-to">' . esc_html__( 'to', 'hoolaha' ) . '</label> <input type="date" id="hoolaha-to" name="to" value="' . esc_attr( $range['to'] ) . '" /> ';
+		submit_button( __( 'Filter', 'hoolaha' ), 'secondary', '', false );
+		echo '</form>';
 	}
 
 	/**
@@ -204,7 +371,12 @@ class Articles_Screen {
 		$when  = $article['published_at'] ? strtotime( $article['published_at'] ) : false;
 		$newer = $posts && Importer::is_newer( $article['published_at'], (int) end( $posts ) );
 
-		echo '<tr><td>' . esc_html( $article['title'] ) . '</td>';
+		echo '<tr><th scope="row" class="check-column">';
+		if ( ! $posts ) {
+			/* translators: %s: article title. */
+			echo '<input type="checkbox" form="hoolaha-bulk" name="slugs[]" value="' . esc_attr( $article['slug'] ) . '" aria-label="' . esc_attr( sprintf( __( 'Select "%s"', 'hoolaha' ), $article['title'] ) ) . '" />';
+		}
+		echo '</th><td>' . esc_html( $article['title'] ) . '</td>';
 		echo '<td>' . ( false === $when ? '&mdash;' : esc_html( (string) wp_date( (string) get_option( 'date_format' ), $when ) ) ) . '</td><td>';
 		if ( ! $posts ) {
 			esc_html_e( 'Not imported', 'hoolaha' );
@@ -225,12 +397,27 @@ class Articles_Screen {
 			if ( $newer ) {
 				echo '<input type="hidden" name="copy" value="1" />';
 			}
-			/* translators: %s: article title. */
-			$label = $newer ? __( 'Import newer version of "%s" as a new draft', 'hoolaha' ) : __( 'Import "%s"', 'hoolaha' );
+			if ( $newer ) {
+				/* translators: %s: article title. */
+				$label = __( 'Import newer version of "%s" as a new draft', 'hoolaha' );
+			} else {
+				/* translators: %s: article title. */
+				$label = __( 'Import "%s"', 'hoolaha' );
+			}
 			submit_button( $newer ? __( 'Import newer version as a new draft', 'hoolaha' ) : __( 'Import', 'hoolaha' ), 'secondary small', '', false, array( 'aria-label' => sprintf( $label, $article['title'] ) ) );
 			echo '</form>';
 		}
 		echo '</td></tr>';
+	}
+
+	/**
+	 * A notice without a link.
+	 *
+	 * @param string $type error, warning or info.
+	 * @param string $text Message.
+	 */
+	private function notice_text( string $type, string $text ): void {
+		echo '<div class="notice notice-' . esc_attr( $type ) . '" role="alert"><p>' . esc_html( $text ) . '</p></div>';
 	}
 
 	/**

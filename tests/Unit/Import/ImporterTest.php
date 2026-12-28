@@ -28,12 +28,15 @@ final class ImporterTest extends TestCase {
 	private array $inserted = array();
 	/** @var array<string, mixed> */
 	private array $meta = array();
+	/** @var list<string> Messages written to the activity log. */
+	private array $logged = array();
 
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
 		$this->inserted = array();
 		$this->meta     = array();
+		$this->logged   = array();
 		Functions\stubs(
 			array(
 				'__'                      => static fn( $v ) => $v,
@@ -46,6 +49,8 @@ final class ImporterTest extends TestCase {
 				'wp_slash'                => static fn( $v ) => $v,
 				'wp_is_uuid'              => static fn( $v ) => 36 === strlen( $v ),
 				'get_current_user_id'     => 5,
+				'wp_strip_all_tags'       => static fn( $v ) => strip_tags( $v ),
+				'wp_trim_words'           => static fn( $v, $n ) => implode( ' ', array_slice( (array) preg_split( '/\s+/', trim( $v ) ), 0, $n ) ),
 				'is_wp_error'             => static fn( $v ) => $v instanceof \WP_Error,
 			)
 		);
@@ -53,6 +58,14 @@ final class ImporterTest extends TestCase {
 			function ( $args ) {
 				$this->inserted = $args;
 				return 42;
+			}
+		);
+		Functions\when( 'update_option' )->alias(
+			function ( $name, $value ) {
+				if ( 'hoolaha_activity_log' === $name ) {
+					$this->logged = array_column( $value, 'message' );
+				}
+				return true;
 			}
 		);
 		Functions\when( 'add_option' )->justReturn( true );
@@ -186,6 +199,13 @@ final class ImporterTest extends TestCase {
 		$this->assertSame( 'draft', $this->inserted['post_status'] );
 	}
 
+	public function test_without_a_current_user_the_first_administrator_is_the_author(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		Functions\expect( 'get_users' )->once()->with( \Mockery::on( static fn( $a ) => 'administrator' === $a['role'] && 1 === $a['number'] ) )->andReturn( array( 3 ) );
+		$this->importer()->import( self::BRAND, 's' );
+		$this->assertSame( 3, $this->inserted['post_author'] );
+	}
+
 	public function test_defaults_are_applied(): void {
 		Functions\when( 'current_user_can' )->justReturn( true );
 		$this->importer(
@@ -259,5 +279,81 @@ final class ImporterTest extends TestCase {
 		Functions\when( 'wp_insert_post' )->justReturn( new \WP_Error( 'db' ) );
 		$this->assertInstanceOf( \WP_Error::class, $this->importer()->import( self::BRAND, 's' ) );
 		$this->assertSame( array(), $this->meta );
+	}
+
+	public function test_draft_flag_beats_a_publish_default(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$this->importer( array( 'status' => 'publish' ) )->import( self::BRAND, 's', false, true );
+		$this->assertSame( 'draft', $this->inserted['post_status'] );
+	}
+
+	public function test_seo_title_and_description_are_written_for_both_plugins_as_plain_text(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$this->importer(
+			array(),
+			array(
+				'title'   => 'A <i>title</i>',
+				'excerpt' => 'Short <script>x</script> text',
+			)
+		)->import( self::BRAND, 's' );
+		foreach ( array( '_yoast_wpseo_title', 'rank_math_title' ) as $key ) {
+			$this->assertSame( 'A title', $this->meta[ $key ] );
+		}
+		foreach ( array( '_yoast_wpseo_metadesc', 'rank_math_description' ) as $key ) {
+			$this->assertSame( 'Short x text', $this->meta[ $key ] );
+		}
+	}
+
+	public function test_seo_description_comes_from_the_body_when_there_is_no_excerpt(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$this->importer(
+			array(),
+			array(
+				'excerpt'  => '',
+				'markdown' => 'The body text',
+			)
+		)->import( self::BRAND, 's' );
+		$this->assertStringContainsString( 'The body text', $this->meta['rank_math_description'] );
+		$this->assertSame( $this->meta['rank_math_description'], $this->inserted['post_excerpt'] );
+	}
+
+	public function test_the_filter_switches_seo_meta_off(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Monkey\Filters\expectApplied( 'hoolaha_import_seo_meta' )->once()->andReturn( false );
+		$this->importer()->import( self::BRAND, 's' );
+		$this->assertArrayNotHasKey( 'rank_math_title', $this->meta );
+		$this->assertArrayNotHasKey( '_yoast_wpseo_metadesc', $this->meta );
+		$this->assertArrayHasKey( Data::META_BRAND_ID, $this->meta );
+	}
+
+	public function test_imports_and_failures_are_logged_without_the_key_or_a_user(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$this->importer()->import( self::BRAND, 's' );
+		$this->assertSame( array( 'Imported "T x" as draft.' ), $this->logged );
+
+		$this->logged = array();
+		$this->importer( array(), array(), array(), null, Api_Exception::from_response( 404 ) )->import( self::BRAND, 's' );
+		$this->assertCount( 1, $this->logged );
+		$this->assertStringContainsString( 'failed', $this->logged[0] );
+	}
+
+	public function test_an_existing_post_is_not_logged_again(): void {
+		$this->importer( array(), array(), array( 17 ) )->import( self::BRAND, 's' );
+		$this->assertSame( array(), $this->logged );
+	}
+
+	public function test_trashed_posts_count_only_when_asked(): void {
+		$importer = $this->importer();
+		$statuses = array();
+		Functions\when( 'get_posts' )->alias(
+			function ( $args ) use ( &$statuses ) {
+				$statuses[] = $args['post_status'];
+				return array();
+			}
+		);
+		$importer->posts_by_slug( self::BRAND );
+		$importer->posts_by_slug( self::BRAND, true );
+		$this->assertNotContains( 'trash', $statuses[0] );
+		$this->assertContains( 'trash', $statuses[1] );
 	}
 }
