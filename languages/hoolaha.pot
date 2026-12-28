@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T16:19:26+00:00\n"
+"POT-Creation-Date: 2026-12-28T18:20:16+00:00\n"
 "Project-Id-Version: Hoolaha 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hoolaha\n"
 "X-Domain: hoolaha\n"
@@ -16,14 +16,60 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: hoolaha.php:3
+#: src/Admin/class-privacy-policy.php:27
+#: src/Admin/class-privacy-policy.php:41
 #: src/Admin/class-settings.php:83
 #: src/Admin/class-settings.php:84
+#: src/Admin/class-site-health.php:50
 msgid "Hoolaha"
 msgstr ""
 
 #. Description of the plugin
 #: hoolaha.php:4
 msgid "Connect your WordPress site to Hoolaha."
+msgstr ""
+
+#: src/Activity/class-log-screen.php:26
+#: src/Activity/class-log-screen.php:34
+msgid "Hoolaha activity"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:32
+#: src/Admin/class-settings.php:193
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: src/Activity/class-log-screen.php:38
+msgid "Nothing has been imported or shared yet. Imports and shares appear here."
+msgstr ""
+
+#: src/Activity/class-log-screen.php:42
+msgid "The latest imports and shares, newest first."
+msgstr ""
+
+#: src/Activity/class-log-screen.php:43
+msgid "Hoolaha imports and shares"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:43
+msgid "When"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:43
+msgid "Type"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:43
+msgid "What happened"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:47
+#: src/Import/class-articles-screen.php:407
+msgid "Import"
+msgstr ""
+
+#: src/Activity/class-log-screen.php:47
+msgid "Share"
 msgstr ""
 
 #: src/Admin/class-notices.php:49
@@ -42,11 +88,33 @@ msgstr ""
 msgid "Reconnect"
 msgstr ""
 
+#. translators: %s: Hoolaha host name.
+#: src/Admin/class-privacy-policy.php:30
+#, php-format
+msgid "This site can connect to Hoolaha (%s), a service that writes articles and publishes posts to social networks. Nothing is sent to Hoolaha until an administrator saves an API key."
+msgstr ""
+
+#: src/Admin/class-privacy-policy.php:33
+msgid "Once connected, every request to Hoolaha carries the API key. Saving the key, or pressing \"Check again\", asks Hoolaha whether the key works. Opening the list of Hoolaha articles asks Hoolaha for the articles of the brand and for the monthly quota, and importing an article requests that article and its cover image. If automatic import is turned on, this site also asks Hoolaha for new articles every hour in the background, without anyone opening a page."
+msgstr ""
+
+#: src/Admin/class-privacy-policy.php:34
+msgid "When a post is published for the first time with sharing turned on, its title, excerpt (or the caption written for sharing) and its public link are sent to Hoolaha so that it can post them to the chosen social channels. Drafts, private and password-protected posts are never sent. No data about visitors or commenters is sent."
+msgstr ""
+
+#. translators: %s: link to the Hoolaha privacy policy.
+#: src/Admin/class-privacy-policy.php:37
+#, php-format
+msgid "How Hoolaha handles this data: %s"
+msgstr ""
+
 #: src/Admin/class-settings.php:116
+#: src/Admin/class-site-health.php:73
 msgid "API key"
 msgstr ""
 
 #: src/Admin/class-settings.php:117
+#: src/Admin/class-site-health.php:57
 msgid "Brand ID"
 msgstr ""
 
@@ -65,10 +133,6 @@ msgid "Brand found: %d article is ready to import."
 msgid_plural "Brand found: %d articles are ready to import."
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/Admin/class-settings.php:193
-msgid "You are not allowed to do this."
-msgstr ""
 
 #: src/Admin/class-settings.php:212
 msgid "What is sent to Hoolaha"
@@ -181,6 +245,7 @@ msgid "Unknown"
 msgstr ""
 
 #: src/Admin/class-settings.php:326
+#: src/Admin/class-site-health.php:53
 msgid "Connection"
 msgstr ""
 
@@ -198,6 +263,30 @@ msgstr ""
 
 #: src/Admin/class-settings.php:333
 msgid "Disconnect"
+msgstr ""
+
+#: src/Admin/class-site-health.php:45
+msgid "Yes"
+msgstr ""
+
+#: src/Admin/class-site-health.php:46
+msgid "No"
+msgstr ""
+
+#: src/Admin/class-site-health.php:61
+msgid "Import articles enabled"
+msgstr ""
+
+#: src/Admin/class-site-health.php:65
+msgid "Share posts enabled"
+msgstr ""
+
+#: src/Admin/class-site-health.php:69
+msgid "API host"
+msgstr ""
+
+#: src/Admin/class-site-health.php:89
+msgid "Not set"
 msgstr ""
 
 #: src/Admin/class-welcome-screen.php:23
@@ -264,115 +353,200 @@ msgstr ""
 msgid "Hoolaha could not be reached. Try again later."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:43
-#: src/Import/class-articles-screen.php:111
+#: src/Import/class-articles-screen.php:47
+#: src/Import/class-articles-screen.php:180
 msgid "Hoolaha articles"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:50
-#: src/Import/class-articles-screen.php:108
+#: src/Import/class-articles-screen.php:54
+#: src/Import/class-articles-screen.php:83
+#: src/Import/class-articles-screen.php:177
 msgid "You are not allowed to import articles."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:59
+#: src/Import/class-articles-screen.php:63
+#: src/Import/class-articles-screen.php:89
 msgid "Connect Hoolaha with an article factory key first."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:62
+#: src/Import/class-articles-screen.php:66
 msgid "That article is not valid."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:126
+#: src/Import/class-articles-screen.php:108
+msgid "Select at least one article to import."
+msgstr ""
+
+#. translators: %s: article slug.
+#: src/Import/class-articles-screen.php:117
+#, php-format
+msgid "%s: already imported, left as it is."
+msgstr ""
+
+#. translators: %s: article slug.
+#: src/Import/class-articles-screen.php:123
+#, php-format
+msgid "%s: imported."
+msgstr ""
+
+#. translators: 1: article slug, 2: reason.
+#: src/Import/class-articles-screen.php:127
+#, php-format
+msgid "%1$s: not imported. %2$s"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:132
+msgid "Stopped here. The remaining articles were not tried."
+msgstr ""
+
+#. translators: %d: most articles per bulk import.
+#: src/Import/class-articles-screen.php:138
+#, php-format
+msgid "Only the first %d articles were imported. Select the rest again."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:200
 msgid "Add your Hoolaha brand ID in the settings to see your articles."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:127
+#: src/Import/class-articles-screen.php:201
 msgid "Connect Hoolaha with a key that has the article factory scope to see your articles."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:129
-#: src/Import/class-articles-screen.php:139
+#: src/Import/class-articles-screen.php:203
+#: src/Import/class-articles-screen.php:215
 msgid "Open Hoolaha settings"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:147
-msgid "No articles were found for this brand ID. Check the ID, or write an article in Hoolaha first."
+#: src/Import/class-articles-screen.php:226
+msgid "No articles were found. The brand ID may be wrong, or this brand has no published articles yet. Check the ID in the settings, or write an article in Hoolaha first."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:147
+#: src/Import/class-articles-screen.php:226
 msgid "Open the article factory"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:153
+#: src/Import/class-articles-screen.php:235
+msgid "No articles were published in this period."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:235
+msgid "Show all articles"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:245
+msgid "Import selected"
+msgstr ""
+
+#. translators: %d: most articles per bulk import.
+#: src/Import/class-articles-screen.php:247
+#, php-format
+msgid "Up to %d at a time. Articles you already imported are left as they are."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:248
 msgid "Articles from Hoolaha"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:153
+#: src/Import/class-articles-screen.php:248
 msgid "Title"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:153
-#: src/Import/class-import-settings.php:150
+#: src/Import/class-articles-screen.php:248
+#: src/Import/class-import-settings.php:153
 msgid "Published"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:153
+#: src/Import/class-articles-screen.php:248
 msgid "Status"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:153
+#: src/Import/class-articles-screen.php:248
 msgid "Action"
 msgstr ""
 
+#: src/Import/class-articles-screen.php:263
+msgid "Bulk import finished."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:291
+msgid "That date is not valid. Use the format year-month-day, for example 2026-01-31."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:295
+msgid "The \"from\" date is after the \"to\" date, so the filter was ignored."
+msgstr ""
+
+#: src/Import/class-articles-screen.php:329
+msgid "Published from"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:330
+msgid "to"
+msgstr ""
+
+#: src/Import/class-articles-screen.php:331
+msgid "Filter"
+msgstr ""
+
 #. translators: 1: monthly article limit, 2: date the limit resets.
-#: src/Import/class-articles-screen.php:179
+#: src/Import/class-articles-screen.php:354
 #, php-format
 msgid "You have used all %1$d articles of your monthly Hoolaha quota. No new articles are written until %2$s. You can still import the ones below."
 msgstr ""
 
-#: src/Import/class-articles-screen.php:184
+#: src/Import/class-articles-screen.php:359
 msgid "See plans on Hoolaha"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:202
+#. translators: %s: article title.
+#: src/Import/class-articles-screen.php:377
+#, php-format
+msgid "Select \"%s\""
+msgstr ""
+
+#: src/Import/class-articles-screen.php:382
 msgid "Not imported"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:204
+#: src/Import/class-articles-screen.php:384
 msgid "Newer version available"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:206
+#: src/Import/class-articles-screen.php:386
 msgid "Imported"
 msgstr ""
 
 #. translators: %s: article title.
-#: src/Import/class-articles-screen.php:211
+#: src/Import/class-articles-screen.php:391
 #, php-format
 msgid "Edit imported post: %s"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:211
+#: src/Import/class-articles-screen.php:391
 msgid "Edit imported post"
 msgstr ""
 
 #. translators: %s: article title.
-#: src/Import/class-articles-screen.php:221
+#: src/Import/class-articles-screen.php:402
 #, php-format
 msgid "Import newer version of \"%s\" as a new draft"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:221
+#. translators: %s: article title.
+#: src/Import/class-articles-screen.php:405
 #, php-format
 msgid "Import \"%s\""
 msgstr ""
 
-#: src/Import/class-articles-screen.php:222
+#: src/Import/class-articles-screen.php:407
 msgid "Import newer version as a new draft"
 msgstr ""
 
-#: src/Import/class-articles-screen.php:222
-msgid "Import"
+#. translators: %s: short error code such as unreachable.
+#: src/Import/class-auto-import.php:81
+#, php-format
+msgid "Automatic import stopped: %s."
 msgstr ""
 
 #: src/Import/class-import-settings.php:41
@@ -407,163 +581,299 @@ msgstr ""
 msgid "Disclosure position"
 msgstr ""
 
-#: src/Import/class-import-settings.php:77
+#: src/Import/class-import-settings.php:50
+msgid "Automatic import"
+msgstr ""
+
+#: src/Import/class-import-settings.php:78
 msgid "This article was written with the help of AI."
 msgstr ""
 
-#: src/Import/class-import-settings.php:148
+#: src/Import/class-import-settings.php:151
 msgid "Draft"
 msgstr ""
 
-#: src/Import/class-import-settings.php:149
+#: src/Import/class-import-settings.php:152
 msgid "Pending review"
 msgstr ""
 
-#: src/Import/class-import-settings.php:155
+#: src/Import/class-import-settings.php:158
 msgid "Imported articles are drafts unless you choose otherwise here."
 msgstr ""
 
-#: src/Import/class-import-settings.php:163
+#: src/Import/class-import-settings.php:166
 msgid "The user who imports"
 msgstr ""
 
-#: src/Import/class-import-settings.php:174
+#: src/Import/class-import-settings.php:177
 msgid "Site default"
 msgstr ""
 
-#: src/Import/class-import-settings.php:181
+#: src/Import/class-import-settings.php:184
 msgid "Separate tags with commas."
 msgstr ""
 
-#: src/Import/class-import-settings.php:185
+#: src/Import/class-import-settings.php:188
 msgid "Add a disclosure to imported articles"
 msgstr ""
 
-#: src/Import/class-import-settings.php:192
+#: src/Import/class-import-settings.php:195
 msgid "Top of the article"
 msgstr ""
 
-#: src/Import/class-import-settings.php:193
+#: src/Import/class-import-settings.php:196
 msgid "Bottom of the article"
 msgstr ""
 
-#: src/Import/class-importer.php:121
+#: src/Import/class-import-settings.php:201
+msgid "Check for new articles every hour"
+msgstr ""
+
+#: src/Import/class-import-settings.php:202
+msgid "New articles are imported as drafts, at most 5 an hour, whatever the post status above. Nothing is published for you."
+msgstr ""
+
+#: src/Import/class-importer.php:125
 msgid "The brand ID or the article is not valid."
 msgstr ""
 
-#: src/Import/class-importer.php:129
+#: src/Import/class-importer.php:133
 msgid "This article is being imported. Reload in a moment."
 msgstr ""
 
-#: src/Share/class-share-job.php:82
+#. translators: %s: article slug.
+#: src/Import/class-importer.php:163
+#, php-format
+msgid "Import of \"%s\" failed: Hoolaha could not deliver the article."
+msgstr ""
+
+#. translators: %s: article slug.
+#: src/Import/class-importer.php:218
+#, php-format
+msgid "Import of \"%s\" failed: WordPress could not save the post."
+msgstr ""
+
+#. translators: 1: article title, 2: post status.
+#: src/Import/class-importer.php:249
+#, php-format
+msgid "Imported \"%1$s\" as %2$s."
+msgstr ""
+
+#: src/Share/class-share-approval.php:37
+msgid "You are not allowed to approve this share."
+msgstr ""
+
+#. translators: %d: WordPress post ID.
+#: src/Share/class-share-approval.php:66
+#, php-format
+msgid "Share of post %d approved"
+msgstr ""
+
+#: src/Share/class-share-job.php:86
+msgid "This post can no longer be shared."
+msgstr ""
+
+#: src/Share/class-share-job.php:93
 msgid "Hoolaha is not connected for sharing."
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:52
+#: src/Share/class-share-job.php:120
+msgid "Channel no longer connected."
+msgstr ""
+
+#. translators: 1: WordPress post ID, 2: outcome such as Shared.
+#: src/Share/class-share-job.php:188
+#, php-format
+msgid "Share of post %1$d: %2$s"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:62
 msgid "Share with Hoolaha"
 msgstr ""
 
 #: src/Share/class-share-meta-box.php:76
-msgid "Share when published"
-msgstr ""
-
-#: src/Share/class-share-meta-box.php:88
-msgid "Caption (optional)"
+msgid "The Hoolaha settings do not share posts in the categories of this post."
 msgstr ""
 
 #: src/Share/class-share-meta-box.php:91
+msgid "Share when published"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:93
+msgid "Channels"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:109
+msgid "Caption (optional)"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:112
 msgid "Replaces the title and excerpt. The link is always added."
 msgstr ""
 
+#: src/Share/class-share-meta-box.php:117
+msgid "Preview"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:119
+msgid "This is the text that is sent, as last saved. Plain text, no images."
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:133
+msgid "Share time (optional)"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:136
+msgid "In the time zone of this site. Leave empty to share soon after publishing."
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:139
+msgid "The share time must be a valid time in the future. It was ignored."
+msgstr ""
+
 #. translators: 1: channel name such as LinkedIn, 2: outcome such as Posted.
-#: src/Share/class-share-meta-box.php:114
+#: src/Share/class-share-meta-box.php:161
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:122
+#: src/Share/class-share-meta-box.php:166
+msgid "Anyone who can publish posts (authors, editors and administrators) can approve this share."
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:168
+msgid "Approve and share"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:171
 msgid "Share again"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:122
+#: src/Share/class-share-meta-box.php:171
 msgid "Retry"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:175
+#: src/Share/class-share-meta-box.php:275
+msgid "Waiting for approval"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:276
 msgid "Waiting to share"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:176
+#: src/Share/class-share-meta-box.php:277
 msgid "Retrying soon"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:177
+#: src/Share/class-share-meta-box.php:278
 msgid "Queued at Hoolaha"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:178
+#: src/Share/class-share-meta-box.php:279
 msgid "Shared"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:179
+#: src/Share/class-share-meta-box.php:280
 msgid "Shared to some channels"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:180
+#: src/Share/class-share-meta-box.php:281
 msgid "Sharing failed"
 msgstr ""
 
 #. translators: %s: the post ID on the social network.
-#: src/Share/class-share-meta-box.php:193
+#: src/Share/class-share-meta-box.php:294
 #, php-format
 msgid "Posted (ID %s)"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:195
+#: src/Share/class-share-meta-box.php:296
 msgid "Posted"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:199
+#: src/Share/class-share-meta-box.php:300
 msgid "Skipped, not included in your Hoolaha plan"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:200
+#: src/Share/class-share-meta-box.php:301
 msgid "Skipped, not supported"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:201
+#: src/Share/class-share-meta-box.php:302
+msgid "Skipped, channel no longer connected"
+msgstr ""
+
+#: src/Share/class-share-meta-box.php:303
 msgid "Skipped, channel not connected"
 msgstr ""
 
-#: src/Share/class-share-meta-box.php:204
+#: src/Share/class-share-meta-box.php:306
 msgid "Failed"
 msgstr ""
 
-#: src/Share/class-share-retry.php:39
+#. translators: %d: WordPress post ID.
+#: src/Share/class-share-on-publish.php:63
+#, php-format
+msgid "Share of post %d waits for approval"
+msgstr ""
+
+#: src/Share/class-share-retry.php:40
 msgid "You are not allowed to share this post."
 msgstr ""
 
-#: src/Share/class-share-settings.php:65
+#. translators: %d: WordPress post ID.
+#: src/Share/class-share-retry.php:95
+#, php-format
+msgid "Retry of post %d queued"
+msgstr ""
+
+#: src/Share/class-share-settings.php:70
 msgid "Share posts"
 msgstr ""
 
-#: src/Share/class-share-settings.php:66
-#: src/Share/class-share-settings.php:160
+#: src/Share/class-share-settings.php:71
+#: src/Share/class-share-settings.php:265
 msgid "Default channels"
 msgstr ""
 
-#: src/Share/class-share-settings.php:141
+#: src/Share/class-share-settings.php:72
+#: src/Share/class-share-settings.php:282
+msgid "Post types to share"
+msgstr ""
+
+#: src/Share/class-share-settings.php:73
+#: src/Share/class-share-settings.php:298
+msgid "Categories to share"
+msgstr ""
+
+#: src/Share/class-share-settings.php:74
+msgid "Approval"
+msgstr ""
+
+#: src/Share/class-share-settings.php:246
 msgid "Connect Hoolaha with a key that has the publish scope to share posts."
 msgstr ""
 
-#: src/Share/class-share-settings.php:153
+#: src/Share/class-share-settings.php:258
 msgid "No channel is connected for this brand yet."
 msgstr ""
 
-#: src/Share/class-share-settings.php:155
+#: src/Share/class-share-settings.php:260
 msgid "Connect a channel on Hoolaha"
 msgstr ""
 
-#: src/Share/class-share-settings.php:171
+#: src/Share/class-share-settings.php:276
 msgid "New posts are shared to these channels when they are first published. Leave all unchecked to turn sharing off."
+msgstr ""
+
+#: src/Share/class-share-settings.php:308
+msgid "Only posts in these categories are shared. Leave all unchecked to share every category."
+msgstr ""
+
+#: src/Share/class-share-settings.php:317
+msgid "Require approval before sharing"
+msgstr ""
+
+#: src/Share/class-share-settings.php:318
+msgid "A published post waits until someone approves it in the Hoolaha box of the post editor. Nothing is sent before that."
 msgstr ""

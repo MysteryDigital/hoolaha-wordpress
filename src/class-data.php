@@ -25,6 +25,8 @@ final class Data {
 	public const OPTION_IMPORT_SETTINGS = 'hoolaha_import_settings';
 	/** Default share channels. Owner: Share. */
 	public const OPTION_SHARE_SETTINGS = 'hoolaha_share_settings';
+	/** Last 200 import and share events, see Activity\Log. Not autoloaded. Owner: Platform. */
+	public const OPTION_ACTIVITY_LOG = 'hoolaha_activity_log';
 
 	/** Hoolaha brand UUID an imported post came from. Owner: Import. */
 	public const META_BRAND_ID = '_hoolaha_brand_id';
@@ -42,9 +44,15 @@ final class Data {
 	public const META_SHARE_CAPTION = '_hoolaha_share_caption';
 	/** Share_Result array, see doc/design/v1-architecture.md. Owner: Share. */
 	public const META_SHARE_RESULT = '_hoolaha_share_result';
+	/** Chosen share time as a Unix timestamp; absent means as soon as possible. Owner: Share. */
+	public const META_SHARE_AT = '_hoolaha_share_at';
+	/** Value '1' when the last saved share time was invalid or in the past and was ignored. Owner: Share. */
+	public const META_SHARE_AT_IGNORED = '_hoolaha_share_at_ignored';
 
 	/** Single cron event, args: array( int $post_id ). Owner: Share. */
 	public const CRON_SHARE = 'hoolaha_share_post';
+	/** Recurring hourly event, no args; scheduled only while automatic import is on and connected. Owner: Import. */
+	public const CRON_AUTO_IMPORT = 'hoolaha_auto_import';
 
 	/**
 	 * Option names to delete on uninstall.
@@ -58,6 +66,7 @@ final class Data {
 			self::OPTION_CONNECTION,
 			self::OPTION_IMPORT_SETTINGS,
 			self::OPTION_SHARE_SETTINGS,
+			self::OPTION_ACTIVITY_LOG,
 		);
 	}
 
@@ -76,6 +85,8 @@ final class Data {
 			self::META_SHARE_REV,
 			self::META_SHARE_CAPTION,
 			self::META_SHARE_RESULT,
+			self::META_SHARE_AT,
+			self::META_SHARE_AT_IGNORED,
 		);
 	}
 }

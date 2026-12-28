@@ -21,8 +21,9 @@ $hoolaha_clean_site = static function () use ( $wpdb ): void {
 		delete_post_meta_by_key( $hoolaha_meta_key );
 	}
 	wp_unschedule_hook( Hoolaha\Data::CRON_SHARE );
-	// Transient names carry a user ID or a brand hash, so they cannot be listed in Data.
-	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_hoolaha\\_%' OR option_name LIKE '\\_transient\\_timeout\\_hoolaha\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed string, no input.
+	wp_unschedule_hook( Hoolaha\Data::CRON_AUTO_IMPORT );
+	// Transient and import lock names carry a user ID or a brand hash, so they cannot be listed in Data (a crashed import leaves its lock behind).
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_hoolaha\\_%' OR option_name LIKE '\\_transient\\_timeout\\_hoolaha\\_%' OR option_name LIKE 'hoolaha\\_import\\_lock\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed string, no input.
 };
 
 if ( is_multisite() ) {
