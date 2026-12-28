@@ -13,7 +13,7 @@ use Hoolaha\Connection\Connection_Status;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers every Import hook. Everything here is admin-only.
+ * Registers every Import hook. Only automatic import runs outside the admin.
  */
 class Import_Module {
 
@@ -27,11 +27,13 @@ class Import_Module {
 
 	/** Register hooks. Called on every request. */
 	public function register(): void {
+		$settings = new Import_Settings();
+		$importer = new Importer( $this->articles, $settings, new Media_Sideload(), new Markdown_To_Blocks() );
+		// Cron runs on front-end requests too.
+		( new Auto_Import( $this->articles, $this->status, $settings, $importer ) )->register();
 		if ( ! is_admin() ) {
 			return;
 		}
-		$settings = new Import_Settings();
-		$importer = new Importer( $this->articles, $settings, new Media_Sideload(), new Markdown_To_Blocks() );
 		$settings->register();
 		( new Articles_Screen( $this->articles, $this->status, $importer ) )->register();
 	}

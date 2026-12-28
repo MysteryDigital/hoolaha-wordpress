@@ -148,4 +148,83 @@ final class ArticlesScreenTest extends TestCase {
 		$screen->handle_import();
 		$this->assertStringContainsString( 'page=hoolaha-articles', (string) $sink->url );
 	}
+
+	public function test_bulk_sends_every_selected_article_through_the_importer_and_summarises(): void {
+		Functions\when( 'check_admin_referer' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'set_transient' )->once()->with(
+			'hoolaha_import_summary_5',
+			array( 'a: imported.', 'b: already imported, left as it is.', 'c: not imported. Gone' ),
+			60
+		);
+		$_POST['slugs']               = array( 'a', 'b', 'c', 'a', '../x', array( 'z' ) );
+		[ $screen, $importer, $sink ] = $this->screen();
+		$importer->method( 'find_posts' )->willReturnCallback( static fn( $brand, $slug ) => 'b' === $slug ? array( 9 ) : array() );
+		$importer->expects( $this->exactly( 2 ) )->method( 'import' )->willReturnCallback(
+			static fn( $brand, $slug ) => 'a' === $slug ? 42 : new \WP_Error( 'hoolaha_import', 'Gone' )
+		);
+		$screen->handle_bulk();
+		$this->assertStringContainsString( 'page=hoolaha-articles', (string) $sink->url );
+	}
+
+	public function test_bulk_needs_nonce_capability_and_a_selection(): void {
+		Functions\expect( 'check_admin_referer' )->once()->with( 'hoolaha_bulk_import' )->andThrow( new \RuntimeException( 'nonce' ) );
+		[ $screen, $importer ] = $this->screen();
+		$importer->expects( $this->never() )->method( 'import' );
+		try {
+			$screen->handle_bulk();
+			$this->fail( 'A bad nonce must stop the request.' );
+		} catch ( \RuntimeException ) {
+			$this->assertTrue( true );
+		}
+	}
+
+	public function test_bulk_without_capability_dies(): void {
+		Functions\when( 'check_admin_referer' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->justReturn( false );
+		Functions\expect( 'wp_die' )->once()->andThrow( new \RuntimeException( 'denied' ) );
+		[ $screen, $importer ] = $this->screen();
+		$importer->expects( $this->never() )->method( 'import' );
+		$this->expectExceptionMessage( 'denied' );
+		$screen->handle_bulk();
+	}
+
+	public function test_bulk_with_nothing_selected_or_not_connected_imports_nothing(): void {
+		Functions\when( 'check_admin_referer' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'set_transient' )->twice();
+		[ $screen, $importer ] = $this->screen();
+		$importer->expects( $this->never() )->method( 'import' );
+		$screen->handle_bulk();
+		$_POST['slugs']        = array( 'a' );
+		[ $screen, $importer ] = $this->screen( false );
+		$importer->expects( $this->never() )->method( 'import' );
+		$screen->handle_bulk();
+	}
+
+	public function test_bulk_stops_after_a_hoolaha_failure_and_caps_the_batch(): void {
+		Functions\when( 'check_admin_referer' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'set_transient' )->once()->with(
+			'hoolaha_import_summary_5',
+			array( 'a: not imported. Down', 'Stopped here. The remaining articles were not tried.' ),
+			60
+		);
+		$_POST['slugs']        = array( 'a', 'b' );
+		[ $screen, $importer ] = $this->screen();
+		$importer->method( 'find_posts' )->willReturn( array() );
+		$importer->expects( $this->once() )->method( 'import' )->willReturn( new \WP_Error( 'hoolaha_api_unreachable', 'Down' ) );
+		$screen->handle_bulk();
+
+		$_POST['slugs'] = array_map( static fn( $n ) => "s$n", range( 1, 25 ) );
+		Functions\expect( 'set_transient' )->once()->with(
+			'hoolaha_import_summary_5',
+			\Mockery::on( static fn( $lines ) => 21 === count( $lines ) && str_contains( end( $lines ), 'first 20' ) ),
+			60
+		);
+		[ $screen, $importer ] = $this->screen();
+		$importer->method( 'find_posts' )->willReturn( array() );
+		$importer->expects( $this->exactly( 20 ) )->method( 'import' )->willReturn( 1 );
+		$screen->handle_bulk();
+	}
 }

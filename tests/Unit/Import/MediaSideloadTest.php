@@ -109,6 +109,14 @@ final class MediaSideloadTest extends TestCase {
 		);
 	}
 
+	public function test_a_title_that_sanitizes_to_nothing_still_gets_a_file_name(): void {
+		Functions\when( 'wp_get_image_mime' )->justReturn( 'image/png' );
+		Functions\when( 'sanitize_title' )->justReturn( '' );
+		Functions\when( 'set_post_thumbnail' )->justReturn( true );
+		( new Media_Sideload() )->sideload_cover( 'https://x.test/cover', 9, '<?php ?>' );
+		$this->assertSame( 'cover.png', $this->sideloaded[0][0]['name'] );
+	}
+
 	public function test_sideload_failure_cleans_up_and_skips_the_thumbnail(): void {
 		Functions\when( 'wp_get_image_mime' )->justReturn( 'image/png' );
 		$this->result = new \WP_Error( 'fail' );
