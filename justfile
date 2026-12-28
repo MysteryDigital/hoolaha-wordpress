@@ -34,6 +34,10 @@ test: build
 # Run lint, analyse and test
 check: lint analyse test
 
+# Generate languages/hoolaha.pot
+pot: build
+    {{run}} wp i18n make-pot . languages/hoolaha.pot --slug=hoolaha --domain=hoolaha --exclude=vendor,tests,doc,assets,skills-lock.json --allow-root
+
 # Open a shell in the container
 shell: build
     docker run --rm -it -u $(id -u):$(id -g) -v $PWD:/app {{image}} bash

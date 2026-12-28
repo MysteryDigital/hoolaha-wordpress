@@ -8,15 +8,60 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect your WordPress site to Hoolaha.
+Import AI-written articles from Hoolaha and share your published posts to social channels.
 
 == Description ==
 
-Connects this site to the Hoolaha service. Add your API key under Settings > Hoolaha.
+Hoolaha connects your site to your free account at hoolaha.net. The plugin does two things and nothing else:
+
+* **Import articles.** Pick articles written by the Hoolaha article factory and import them as posts, with the cover image as the featured image. Imports are drafts by default.
+* **Share posts.** When you publish a post, the plugin can share it to the social channels you connected in Hoolaha.
+
+You set up your brand, topics and channels in Hoolaha. This plugin never configures them. Add your API key under Settings > Hoolaha to start.
+
+== Installation ==
+
+1. Upload the plugin and activate it.
+2. Create a free account at hoolaha.net and create an API key.
+3. Open Settings > Hoolaha, paste the key and your brand ID, and save.
 
 == External services ==
 
-This plugin sends data to the Hoolaha API once features that call it are added. Document the endpoint, the data sent, and the terms and privacy links here before release.
+This plugin connects to the Hoolaha service at https://hoolaha.net (API under https://hoolaha.net/api). It makes no request until you save an API key.
+
+**What is sent and when**
+
+* Every request carries your API key in an Authorization header. The key is never sent to any other host.
+* When you open Settings > Hoolaha, save the key, or press "Check again": a request to check that the key works. No site content is sent.
+* When you open Posts > Hoolaha articles: a request for the article list of your brand ID and for your remaining quota. When you press Import: a request for that one article. Cover images are then downloaded from the address Hoolaha gives for the article: hoolaha.net for a generated cover, or Pexels (images.pexels.com) for a stock cover. Your server sends only the image request to Pexels, no key and no site data.
+* When you publish a post and sharing is on: the post title, excerpt (or the caption you wrote) and its public link are sent so Hoolaha can publish it to the channels you picked. The post editor and the settings page also ask Hoolaha for your list of connected channels.
+* No visitor data is collected or sent. Nothing is sent for drafts, private or password-protected posts.
+
+The service is provided by Hoolaha. Terms of service: https://hoolaha.net/terms . Privacy policy: https://hoolaha.net/privacy .
+
+Stock cover images are served by Pexels. Terms of service: https://www.pexels.com/terms-of-service/ . Privacy policy: https://www.pexels.com/privacy-policy/ .
+
+== Frequently Asked Questions ==
+
+= Do I need a Hoolaha account? =
+
+Yes. A free account at hoolaha.net gives you an API key. The plugin does nothing without one.
+
+= Where do I find my brand ID? =
+
+In Hoolaha, open your brand's article factory and its Integration tab.
+
+= Will it publish imported articles right away? =
+
+No. Imported articles are drafts unless you change that under Settings > Hoolaha.
+
+= Will a post be shared again when I update it? =
+
+No. A post is shared once, on first publish. You can retry a failed share from the post editor.
+
+= What happens when I delete the plugin? =
+
+Its settings, API key and plugin data on posts are deleted. Imported posts stay.
 
 == Changelog ==
 

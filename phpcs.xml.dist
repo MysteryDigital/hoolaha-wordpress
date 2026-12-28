@@ -24,6 +24,11 @@
 		</properties>
 	</rule>
 
+	<!-- Exception messages are fixed reason codes, never printed raw: screens show Api_Exception::user_message() through esc_html(). -->
+	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
+		<severity>0</severity>
+	</rule>
+
 	<!-- Tests follow PSR-4 file names and need no doc blocks on every method. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>/tests/*</exclude-pattern>
@@ -33,5 +38,21 @@
 	</rule>
 	<rule ref="Generic.Commenting.DocComment">
 		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- Tests stub WordPress and use plain PHP helpers. -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.NoSilencedErrors">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- Line scanner: the loops test the line count and a regex on purpose. -->
+	<rule ref="Generic.CodeAnalysis.ForLoopWithTestFunctionCall">
+		<exclude-pattern>/src/Import/class-markdown-to-blocks.php</exclude-pattern>
 	</rule>
 </ruleset>
