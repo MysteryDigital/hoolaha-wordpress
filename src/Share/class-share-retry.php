@@ -7,6 +7,7 @@
 
 namespace Hoolaha\Share;
 
+use Hoolaha\Activity\Log;
 use Hoolaha\Connection\Connection_Status;
 use Hoolaha\Data;
 
@@ -48,19 +49,32 @@ class Share_Retry {
 
 	/**
 	 * Whether a stored result may be sent again. A waiting share that never ran
-	 * (cron lost) is stale after a while; a result with only skipped channels has nothing to resend.
+	 * (cron lost) is stale after a while; a result with nothing failed or dropped has nothing to resend.
 	 *
 	 * @phpstan-param Result $result
 	 * @param array $result Stored result.
+	 * @param int   $due    Chosen share time, a waiting share is not lost before it.
 	 */
-	public static function offers_retry( array $result ): bool {
+	public static function offers_retry( array $result, int $due = 0 ): bool {
 		$status = $result['status'];
-		$stale  = in_array( $status, array( Share_Result::SCHEDULED, Share_Result::RETRYING ), true ) && time() - $result['updated_at'] > self::STALE;
+		$stale  = in_array( $status, array( Share_Result::SCHEDULED, Share_Result::RETRYING ), true ) && time() - max( $result['updated_at'], $due ) > self::STALE;
 		if ( ! $stale && ! in_array( $status, array( Share_Result::FAILED, Share_Result::PARTIAL, Share_Result::POSTED ), true ) ) {
 			return false;
 		}
-		$failed = array_filter( $result['channels'], static fn( array $c ): bool => 'failed' === $c['status'] );
-		return Share_Result::POSTED === $status || array() === $result['channels'] || array() !== $failed;
+		return Share_Result::POSTED === $status || array() === $result['channels'] || array() !== Share_Result::resendable( $result['channels'] );
+	}
+
+	/**
+	 * Whether pressing Retry or Share again would queue anything: the one test the button and the handler share.
+	 *
+	 * @param int               $post_id Post ID.
+	 * @param Connection_Status $status  Connection state.
+	 */
+	public static function can_retry( int $post_id, Connection_Status $status ): bool {
+		$result = Share_Result::get( $post_id );
+		// Still in flight: a second event would double post. Sharing switched off: the job would find no channel and leave the result waiting.
+		return null !== $result && self::offers_retry( $result, Share_Settings::share_at( $post_id ) ) && $status->share_enabled()
+			&& Share_On_Publish::is_shareable( $post_id ) && '0' !== (string) get_post_meta( $post_id, Data::META_SHARE_ENABLED, true );
 	}
 
 	/**
@@ -70,20 +84,15 @@ class Share_Retry {
 	 */
 	public function retry( int $post_id ): bool {
 		$result = Share_Result::get( $post_id );
-		// Still in flight: a second event would double post.
-		if ( null === $result || ! self::offers_retry( $result ) || ! $this->status->share_enabled() || ! Share_On_Publish::is_shareable( $post_id ) ) {
+		if ( null === $result || ! self::can_retry( $post_id, $this->status ) ) {
 			return false;
 		}
-		// Sharing was switched off after the first send: the job would find no channel and leave the result waiting.
-		if ( '0' === (string) get_post_meta( $post_id, Data::META_SHARE_ENABLED, true ) ) {
-			return false;
-		}
-		// A lost job can still be queued in the past; it would run next to the new one and call Hoolaha twice.
-		wp_clear_scheduled_hook( Data::CRON_SHARE, array( $post_id ) );
 		// A new revision gives a new key: the old one would replay the old outcome.
 		Share_Result::bump_rev( $post_id );
 		Share_Result::put( $post_id, Share_Result::SCHEDULED, Share_Result::POSTED === $result['status'] ? array() : $result['channels'], '', 0, $result['post_id'] );
+		// Replaces a lost job that is still queued in the past: it would run next to this one and call Hoolaha twice.
 		Share_Job::schedule( $post_id, 0 );
+		Log::add( Log::TYPE_SHARE, sprintf( /* translators: %d: WordPress post ID. */ __( 'Retry of post %d queued', 'hoolaha' ), $post_id ) );
 		return true;
 	}
 }

@@ -19,14 +19,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Share_Result {
 
-	public const SCHEDULED = 'scheduled';
-	public const RETRYING  = 'retrying';
-	public const QUEUED    = 'queued';
-	public const POSTED    = 'posted';
-	public const PARTIAL   = 'partial';
-	public const FAILED    = 'failed';
+	public const AWAITING_APPROVAL = 'awaiting_approval';
+	public const SCHEDULED         = 'scheduled';
+	public const RETRYING          = 'retrying';
+	public const QUEUED            = 'queued';
+	public const POSTED            = 'posted';
+	public const PARTIAL           = 'partial';
+	public const FAILED            = 'failed';
 
-	private const STATUSES = array( self::SCHEDULED, self::RETRYING, self::QUEUED, self::POSTED, self::PARTIAL, self::FAILED );
+	/** Outcome reason of a channel that was dropped before sending. */
+	public const CHANNEL_GONE = 'channel_disconnected';
+
+	private const STATUSES = array( self::AWAITING_APPROVAL, self::SCHEDULED, self::RETRYING, self::QUEUED, self::POSTED, self::PARTIAL, self::FAILED );
 
 	/**
 	 * Stored result, or null when the post was never queued for sharing.
@@ -53,6 +57,23 @@ final class Share_Result {
 			'updated_at' => (int) ( is_numeric( $raw['updated_at'] ?? null ) ? $raw['updated_at'] : 0 ),
 		);
 		return $result;
+	}
+
+	/**
+	 * Platforms a retry sends: those that failed and those dropped because the channel was gone.
+	 *
+	 * @phpstan-param list<Outcome> $channels
+	 * @param array $channels Stored outcomes.
+	 * @return list<string>
+	 */
+	public static function resendable( array $channels ): array {
+		$out = array();
+		foreach ( $channels as $c ) {
+			if ( 'failed' === $c['status'] || self::CHANNEL_GONE === ( $c['reason'] ?? null ) ) {
+				$out[] = $c['platform'];
+			}
+		}
+		return $out;
 	}
 
 	/**
