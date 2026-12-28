@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "wp-plugin-development": {
+      "commit": "48d4aa21d0da0e7bda1c7ac155fef2e16b87aa25",
+      "computedHash": "803dcb2496b2f51f199c92d0ac3b0fa418479125facc9c469cc6d4eea599c9b3",
+      "skillPath": "skills/wp-plugin-development/SKILL.md",
+      "source": "Automattic/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
