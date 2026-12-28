@@ -62,39 +62,59 @@ The fixture, the fakes and their fidelity limits are in `laws/Support/README.md`
 
 ## Status
 
-State when this was written. Laws are random, so a law that passes once can fail on another seed: `just laws` was run several times and two laws failed on some seeds (see "Failing now"). Kill count is mutations of `src/` that the law caught, out of those tried by hand (a mutation that survives shows a gap in the law).
+State at the end of the build, 2026-12-28. Laws are random, so a law that passes once can fail on another seed: `just check` passed five times in a row on the final code. Earlier runs on the way found three law or model gaps and one plugin bug, all fixed (see "Found by the final runs"). Kill count is mutations of `src/` that the law caught, out of those tried by hand. A mutation that survives shows a gap in the law, or is equivalent (listed below).
 
-| Law | File | Status | Mutations killed | Stories |
-|-----|------|--------|------------------|---------|
-| L01 | `ConnectionLaw` | passing | 7 of 10 | A2-A6, D1, E1, E8, E10, E14 |
-| L02 | `TransportBoundaryLaw` | **failing on some seeds** (idempotency key `"k\n"`) | 10 of 11 | E1, E4, E8, E10 |
-| L03 | `AuthorizationLaw` | passing | 9 of 10 | A4, D2, E1-E3 |
-| L04 | `ImportLaw` | passing | 10 of 11 | B1-B7, B9, B10 (excerpt, image), E5, E6 |
-| L04 | `ImportUnbuiltStoriesLaw` | skipped (unbuilt) | n/a | B8, B10 (SEO), B11 |
-| L05 | `MarkdownToBlocksLaw` | passing | 12 of 12 | B3, E5 |
-| L06 | `CoverSideloadLaw` | passing | 9 of 10 | B3, E6 |
-| L07 | `ShareLifecycleLaw` | **failing on some seeds** (disconnect erases posted channels) | 6 of 9 | C2-C7, C13 (one record), E7 |
-| L08 | `ShareRetryLaw` | passing | 7 of 8 | C4, C5, E16 |
-| L09 | `ShareSelectionLaw` | passing | 7 of 8 | C1, C3, C8 (caption) |
-| L09 | `ShareSelectionUnbuiltLaw` | skipped (unbuilt) | n/a | C8 preview, C9, C10, C11, C12 |
-| L10 | `OutboundDataLaw` | passing | 5 of 8 | D3, E7-E9 |
-| L11 | `UninstallLaw` | passing | 9 of 10 | A7, E15 |
-| L12 | `ScreenOutputLaw` | passing | 8 of 10 | A1, A7, D1, D3, D6, E1, E5, E10, E11 (key only) |
-| L12 | `PrivacyDisclosureLaw` | skipped (unbuilt) | n/a | E11, E12 |
-| L13 | `NoticesLaw` | passing | 5 of 5 | A1, A5, D4, E2 |
-| L14 | `TranslationLaw` | passing | 9 of 9 | D5 |
-| L15 | `StoredDataLaw` | passing | 7 of 8 | D7, E13, E17 |
+| Law | File | Status | Stories |
+|-----|------|--------|---------|
+| L01 | `ConnectionLaw` | passing | A2-A6, D1, E1, E8, E10, E14 |
+| L02 | `TransportBoundaryLaw` | passing | E1, E4, E8, E10 |
+| L03 | `AuthorizationLaw` | passing (includes bulk import and share approval) | A4, D2, E1-E3 |
+| L04 | `ImportLaw` | passing (single and bulk import, auto-import, SEO, date filter, revoked key, cron author) | B1-B11, C13 (import lines), E5, E6 |
+| L05 | `MarkdownToBlocksLaw` | passing | B3, E5 |
+| L06 | `CoverSideloadLaw` | passing | B3, E6 |
+| L07 | `ShareLifecycleLaw` | passing | C2-C7, C13 (share lines), E7 |
+| L08 | `ShareRetryLaw` | passing (retry button, stray jobs, toggling sharing) | C4, C5, E16 |
+| L09 | `ShareSelectionLaw` | passing (site rules, approval, share time, categories set after publish, disconnected channels, preview) | C1, C3, C8, C9, C10, C12 |
+| L09 | `ShareSelectionUnbuiltLaw` | **skipped by design**: C11 is blocked, the publish API takes text only | C11 |
+| L10 | `OutboundDataLaw` | passing | D3, E7-E9 |
+| L11 | `UninstallLaw` | passing | A7, E15 |
+| L12 | `ScreenOutputLaw` | passing (all screens, the log screen, heading order, `aria-describedby`, fieldsets, table scope, announced errors) | A1, A7, C13, D1, D3, D6, E1, E5, E10 |
+| L12 | `PrivacyDisclosureLaw` | passing (Site Health section, key mask, privacy text including hourly auto-import) | E11, E12 |
+| L13 | `NoticesLaw` | passing | A1, A5, D4, E2 |
+| L14 | `TranslationLaw` | passing | D5 |
+| L15 | `StoredDataLaw` | passing (log per site, stale import lock removed by uninstall) | C13, D7, E13, E15, E17 |
 
-Total: 120 of 139 mutations killed. `HarnessSmokeLaw` only proves the harness runs. `just check` takes about 30 s (laws 7 to 18 s).
+`HarnessSmokeLaw` only proves the harness runs. `just check` takes about 1 minute (laws 45 s). `just wp-test` runs the plugin in real WordPress 6.9 (139 assertions) and is not a law.
 
-### Failing now (plugin bugs, `src/` not changed by the law task)
+### Mutation results
 
-- **L02**: `Publish_Client::submit_post()` checks the idempotency key with `/^[\x20-\x7e]{1,128}$/`. `$` also matches before a final newline, so `"k\n"` passes and becomes a header with a line break. Use `\z`. Story E4.
-- **L07**: `Share_Job` (`class-share-job.php` line 82): when the site is disconnected before a queued job runs, it stores `FAILED` with no channels, erasing channels already posted. Keep `$current['channels']`. Story C5.
+Mutations of `src/` tried by hand against the laws and the unit tests together. Earlier rounds (first build): 120 of 139 killed by laws. Later rounds, per area:
 
-### Product decision open
+- `ShareSelectionLaw`: 15 of 15 broken versions of the plugin failed it, plus one more for the category test at publication.
+- `ImportLaw`: 12 of 12 after adding actions (5 a run cap, draft-only auto-import, trashed re-import, unschedule, SEO sanitising, date filter, bulk dedup). In the finalisation: the auto-import schedule guard on `articles_enabled()` and the cron author fallback were mutated and both are now killed.
+- `StoredDataLaw`: removing the stale import lock from the uninstall query now fails D7.
+- `ShareSelectionLaw`: testing the category at publication again fails "C9: a post published before its categories were saved must still queue its share."
+- `PrivacyDisclosureLaw`: unescaped log text, a missing help-text id, an unmasked key, an unprivileged log screen and a log option missing from the uninstall list each failed a law.
 
-L09 asserts that a channel disconnected upstream after it was chosen is sent and shown as failed (Hoolaha answers 422). The PRD does not say what should happen.
+Surviving mutants (all judged not a law gap):
+
+| Law | Mutation | Why it survives |
+|-----|----------|-----------------|
+| ConnectionLaw | disconnect no longer deletes cached connection state | Equivalent. `Key_Store::clear()` re-adds the key option, which fires `on_key_saved`, and `Connection_Status::check()` with no key deletes the state. |
+| ConnectionLaw | pasted key not trimmed | Equivalent. `sanitize_text_field` trims, as in real WordPress. Removing both trim and sanitize is killed by the E1 line-break assertion. |
+| ImportLaw | `wp_kses_post` removed from the imported body | Equivalent at law level: the converter already escapes everything. Killed by `ImporterTest` (the body must come back from `wp_kses_post`). Matters only if the converter has a bug. |
+| ImportLaw | `Auto_Import::run()` does not check `wanted()` | Equivalent. `sync()` on `init` clears the event before cron can fire it, so `run()` is not reached while off. Killed by `AutoImportTest::test_does_nothing_when_off_disconnected_or_without_a_brand`. |
+| OutboundDataLaw | transport no longer refuses a call without a key | Equivalent in this law's black-box view: every caller already guards on the key. Killed by `TransportBoundaryLaw` (listing articles without a key must not reach the network). |
+| OutboundDataLaw | `admin_init` probe runs even without a key | Equivalent. `Connection_Status::check()` returns early with no key and sends nothing. Layered guard. |
+| PrivacyDisclosureLaw | Site Health mask shows the last four of a key under 16 characters | Equivalent under E11, which allows the last four characters at most. Killed by `SiteHealthTest` (a short key shows `****`). |
+| ShareSelectionLaw | job connection check before sending; blank caption fallback | The job connection check is backed by the channel-list check, so removing it changes nothing outside. The editor save removes a whitespace-only caption, so the law cannot reach it. Both are killed by unit tests. |
+
+### Found by the final runs
+
+- **Plugin bug:** the category test at publication missed posts the block editor saves in two steps (status first, categories after). Fixed: only the job and the approval test the category.
+- **Plugin bug:** a channel-list outage in the job cost one attempt and then the publish call cost another, and a failed list hid the send. Fixed: if the list cannot be read the job sends as chosen.
+- **Law gap:** row check boxes with their own label were wrongly required to sit in a fieldset (`ScreenOutputLaw` D6). Narrowed to groups.
+- **Model gaps:** the cached channel list (5 minutes) made `ShareSelectionLaw` expect a skip the plugin could not know about; an upstream channel change now expires it in the model.
 
 ### Fidelity limits of the fakes
 
@@ -125,23 +145,24 @@ Law file, then one assertion message that checks the story. `skipped only` means
 | B1, B2 | ImportLaw | `B1:` / `B2:` listing and no duplicate |
 | B3 | MarkdownToBlocksLaw, CoverSideloadLaw, ImportLaw | `B3/B10: post {$id} has a featured image exactly when the cover could be downloaded` |
 | B4-B7, B9 | ImportLaw | `B4:` ... `B9:` (defaults, draft, reason shown, disclosure, no overwrite) |
-| B8, B11 | ImportUnbuiltStoriesLaw | skipped only (no cron job, one-article import form) |
-| B10 | ImportLaw (excerpt, image) | `B10: post {$id} has the article excerpt.`; SEO fields skipped only |
+| B8, B11 | ImportLaw | `B8:` / `B11:` auto-import ticks, bulk import, date filter |
+| B10 | ImportLaw (excerpt, image) | `B10: post {$id} has the article excerpt.`, SEO title and description for Yoast SEO and Rank Math |
 | C1 | ShareSelectionLaw | `C1:` channels are a subset of connected channels |
 | C2 | ShareLifecycleLaw | `C2:` one share per publish |
 | C3 | ShareSelectionLaw, ShareLifecycleLaw | `C3:` per-post switch and channels |
 | C4 | ShareLifecycleLaw, ShareRetryLaw, OutboundDataLaw | `C4: the share call must never happen in the request that publishes or edits the post` |
 | C5 | ShareLifecycleLaw, ShareRetryLaw | `C5: ... a retry must send only failed channels.` |
 | C6, C7 | ShareLifecycleLaw | `C6:` / `C7:` no re-share on edit, no draft or private share |
-| C8 | ShareSelectionLaw (caption only) | `C8: the caption must be sent instead of the default text`; preview skipped only |
-| C9, C10, C11, C12 | ShareSelectionUnbuiltLaw | skipped only |
-| C13 | ShareLifecycleLaw (partial) | `C13: post $id must have one share record`; the log screen is not built, so nothing checks it |
+| C8 | ShareSelectionLaw | `C8: the caption must be sent instead of the default text`, `C8: the preview of post ... must be the text that will be sent.` |
+| C9, C10, C12 | ShareSelectionLaw | `C9:` post types and categories (also when the categories are saved after publication), `C10:` nothing before approval, `C12:` not before the chosen time |
+| C11 | ShareSelectionUnbuiltLaw | skipped only: blocked by the Hoolaha publish API (text only) |
+| C13 | ShareLifecycleLaw, ImportLaw, ScreenOutputLaw, StoredDataLaw | `C13: post $id must have one share record`; the log screen is escaped, admin only, capped and free of keys in `ScreenOutputLaw` and `StoredDataLaw` |
 | D1 | ConnectionLaw, ScreenOutputLaw | `D1:` disclosure before the key field |
 | D2 | AuthorizationLaw | `D2:` capability and nonce |
 | D3 | OutboundDataLaw, ScreenOutputLaw | `D3, E9: a page view by a visitor must never cause a request to Hoolaha.` |
-| D4 | NoticesLaw | `D4: at most one prompt is on screen at a time` (no-nagging part only) |
+| D4 | NoticesLaw, TransportBoundaryLaw | `D4: at most one prompt is on screen at a time` (no-nagging part only); the readme hosts equal the transport hosts |
 | D5 | TranslationLaw | `D5:` text domain, placeholders, .pot |
-| D6 | ScreenOutputLaw | `D6: every input needs a label` (labels and live region only) |
+| D6 | ScreenOutputLaw | `D6:` labels, live regions, heading order, `aria-describedby` targets, fieldsets with legends, `scope="col"`, announced errors (mechanical checks only) |
 | D7 | StoredDataLaw | `D7: after network uninstall nothing of the plugin may remain on site {$site}.` |
 | E1 | ConnectionLaw, ScreenOutputLaw, AuthorizationLaw, TransportBoundaryLaw | `E1:` key never printed or autoloaded |
 | E2, E3 | AuthorizationLaw | `E2:` / `E3:` capability and nonce |
@@ -152,18 +173,20 @@ Law file, then one assertion message that checks the story. `skipped only` means
 | E8 | ConnectionLaw, OutboundDataLaw | `E8:` no request before connect or after disconnect |
 | E9 | OutboundDataLaw | `E9: the plugin may only talk to Hoolaha` |
 | E10 | TransportBoundaryLaw, ConnectionLaw, ScreenOutputLaw | `E10: a message shown to a user must not contain ...` |
-| E11 | ScreenOutputLaw (key masking only) | `E1/E11: the key never appears in Site Health data or privacy text.`; the entry itself is skipped only |
-| E12 | PrivacyDisclosureLaw | skipped only |
+| E11 | PrivacyDisclosureLaw, ScreenOutputLaw | `E11:` section and fields, private flag, key shape `****` plus at most four characters, no Hoolaha call |
+| E12 | PrivacyDisclosureLaw | `E12:` the text names the host, the data, the hourly auto-import, the privacy link, and says nothing is sent before a key |
 | E13 | StoredDataLaw | `E13: the plugin must not write personal data to the debug log.` |
 | E14 | ConnectionLaw | `E14:` old key gone after rotation |
 | E15 | UninstallLaw | `E15: option {$name} does not belong to the plugin and must stay as it was.` |
 | E16 | ShareRetryLaw | `E16:` attempt cap and back-off |
 | E17 | StoredDataLaw | `E17: a request made while site {$site} was current must carry the key of site {$site}` |
 
-Stories with no running assertion at all: B8, B11, C9, C10, C11, C12, E12. Stories only partly checked: B10 (no SEO), C8 (no preview), C13 (no log screen), E11 (no Site Health entry), D4, D6.
+Stories with no running assertion: C11 only (blocked by the Hoolaha publish API). Stories only partly checked: B9 (the "newer" test compares `publishedAt`, because the API has no `updatedAt` or hash), D4 and D6 (mechanical rules only), D5 (a source scan).
 
 ## Honest limits
 
-- **Weak fits:** D5 (a source scan, not a sequence), D6 (only mechanical accessibility: labels and live regions), D4 (only the no-nagging part of the directory rules), E11 and E12 (they check that text exists, not that it is adequate).
-- **Stories not built yet:** B8, B10 (SEO), B11, C8 (preview), C9, C10, C11, C12, E11, E12. Their laws are skipped (`markTestSkipped`); remove that line when the story is built so the law starts to fail where it should.
-- **A passing law is not proof.** It means the search found no failure. The fakes also encode my reading of WordPress and Hoolaha, so a law can pass while the real systems differ. The manual run in a real WordPress is still needed.
+- **Weak fits:** D5 (a source scan, not a sequence), D6 (only mechanical accessibility), D4 (only the no-nagging part of the directory rules), E11 and E12 (they check that the text and fields exist and hold nothing secret, not that the wording is adequate).
+- **Not built:** C11 (blocked: the publish API takes text only). Its law is skipped (`markTestSkipped`); remove that line when the story is built so the law starts to fail where it should.
+- **Timezone:** the harness is UTC only, so the share time field in a site timezone is covered by unit tests only.
+- **Cron author:** with no default author the harness and the plugin use the first administrator; real sites with no administrator user at all are not modelled.
+- **A passing law is not proof.** It means the search found no failure. The fakes also encode my reading of WordPress and Hoolaha. `just wp-test` runs the plugin in real WordPress against a fake Hoolaha at the HTTP layer; nothing has been run against the live Hoolaha API, and multisite has not been run in real WordPress.
