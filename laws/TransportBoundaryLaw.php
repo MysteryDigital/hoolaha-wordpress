@@ -175,7 +175,7 @@ final class TransportBoundaryLaw extends Law
                 } else {
                     $this->assertSame(1, $outcome[2], 'E4: a well-formed call sends exactly one request.');
                 }
-            }),
+            })->when(fn (): bool => ! $this->base_const),
             $this->action('list_articles', ['brand' => Gen::choice(array_merge(['{brand}'], $hostile_uuid))], function (string $brand) use ($uuid): void {
                 $brand = $brand === '{brand}' ? $uuid() : $brand;
                 $outcome = $this->call(fn ($t, Articles_Client $a) => $a->list_articles($brand));
@@ -192,7 +192,7 @@ final class TransportBoundaryLaw extends Law
                         }
                     }
                 }
-            }),
+            })->when(fn (): bool => ! $this->base_const),
             $this->action('get_article', ['brand' => Gen::choice(array_merge(['{brand}'], $hostile_uuid)), 'slug' => Gen::choice($slugs)], function (string $brand, string $slug) use ($uuid): void {
                 $brand = $brand === '{brand}' ? $uuid() : $brand;
                 $outcome = $this->call(fn ($t, Articles_Client $a) => $a->get_article($brand, $slug));
@@ -208,19 +208,19 @@ final class TransportBoundaryLaw extends Law
                     $this->assertSame('/api/public/articlefactory/brands/' . $brand . '/articles/' . rawurlencode($slug) . '.md', $request->path, 'E4: a slug is one encoded path segment and cannot change the route or the host.');
                     $this->assertSame('', $request->query, 'E4: a slug cannot add a query string.');
                 }
-            }),
+            })->when(fn (): bool => ! $this->base_const),
             $this->action('get_quota', [], function (): void {
                 $outcome = $this->call(fn ($t, Articles_Client $a) => $a->get_quota());
                 $this->effective_key() === ''
                     ? $this->refused($outcome, Api_Exception::UNAUTHORIZED, 'reading the quota without a key')
                     : $this->assert_outcome($outcome, 'reading the quota', true, true);
-            }),
+            })->when(fn (): bool => ! $this->base_const),
             $this->action('list_channels', [], function (): void {
                 $outcome = $this->call(fn ($t, $a, Publish_Client $p) => $p->list_channels());
                 $this->effective_key() === ''
                     ? $this->refused($outcome, Api_Exception::UNAUTHORIZED, 'listing channels without a key')
                     : $this->assert_outcome($outcome, 'listing channels', true, true);
-            }),
+            })->when(fn (): bool => ! $this->base_const),
             $this->action('submit_post', [
                 'idempotency' => Gen::choice($idempotency),
                 'brand' => Gen::choice(array_merge(['{brand}'], $hostile_uuid)),
@@ -268,6 +268,11 @@ final class TransportBoundaryLaw extends Law
                 $this->mode = $mode;
                 $this->hostile = $hostile;
             }),
+            $this->action('call_over_http_base', [], function (): void {
+                // The staging override in wp-config.php is plain http here: the key must never be sent over it (E4).
+                $outcome = $this->call(fn (Wp_Transport $t) => $t->request('GET', '/api/articlefactory/quota'));
+                $this->refused($outcome, Api_Exception::REJECTED, 'a call whose configured base URL is not https');
+            })->when(fn (): bool => $this->base_const && $this->effective_key() !== ''),
             $this->action('toggle_base_url_constant', [], function (): void {
                 $this->base_const = ! $this->base_const;
                 $this->fx->define_base_url_constant($this->base_const);

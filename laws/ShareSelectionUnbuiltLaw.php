@@ -7,19 +7,17 @@ namespace Laws;
 use Lexlegis\Law;
 
 /**
- * L09, the part that is not built yet: C8 preview, C9 categories and post type settings, C10 approval,
- * C11 image, C12 share time. Remove the skip when a story is built and write its rules here:
+ * L09, the part that stays blocked: C11, a chosen image goes with the social post. The Hoolaha publish API takes
+ * text only (doc/design/hoolaha-api-contract.md), so the plugin cannot send an image. C8, C9, C10 and C12 are
+ * built: ShareSelectionLaw holds their rules. When the API accepts an image, remove the skip and write:
  *
- * - C9: the post types and categories the admin chose are shared, exactly, and no others.
- * - C10: with approval required nothing is submitted until it is approved.
- * - C11: a chosen image belongs to the post (attached to it or its featured image).
- * - C12: a share time is never in the past and the job never runs before it.
+ * - C11: a chosen image belongs to the post (attached to it or its featured image), and no other image is sent.
  */
 final class ShareSelectionUnbuiltLaw extends Law
 {
     protected function given(): void
     {
-        $this->markTestSkipped('Stories C8 preview, C9 categories and types, C10 approval, C11 image and C12 share time are not built: src/Share has no setting, field or code path for them.');
+        $this->markTestSkipped('Story C11 is blocked: the Hoolaha publish API accepts text only (POST /api/publish/v1/posts has brandId, text, platforms and language, no media), so the plugin cannot send a chosen image.');
     }
 
     protected function actions(): array

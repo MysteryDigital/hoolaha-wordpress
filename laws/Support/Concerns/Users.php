@@ -15,6 +15,8 @@ trait Users
     private const ROLE_CAPS = [
         'subscriber' => ['read'],
         'contributor' => ['read', 'edit_posts', 'delete_posts'],
+        // A custom role that can edit others' published posts but may not publish: edit_post is true, publish_posts is not.
+        'copy_editor' => ['read', 'edit_posts', 'delete_posts', 'upload_files', 'edit_published_posts', 'edit_others_posts', 'delete_published_posts'],
         'author' => ['read', 'edit_posts', 'delete_posts', 'upload_files', 'edit_published_posts', 'publish_posts', 'delete_published_posts'],
         'editor' => [
             'read', 'edit_posts', 'delete_posts', 'upload_files', 'edit_published_posts', 'publish_posts', 'delete_published_posts',
@@ -114,6 +116,19 @@ trait Users
             }
         }
         return false;
+    }
+
+    /**
+     * Only what the plugin asks: users of one role on this site, oldest first, as IDs.
+     *
+     * @param array<string, mixed> $args
+     * @return list<int>
+     */
+    public function get_users(array $args = []): array
+    {
+        $ids = array_keys(array_filter($this->users, fn (array $u): bool => ! isset($args['role']) || ($u['roles'][$this->blog->id] ?? null) === $args['role']));
+        sort($ids);
+        return array_slice($ids, 0, (int) ($args['number'] ?? count($ids)));
     }
 
     public function is_super_admin(?int $id = null): bool

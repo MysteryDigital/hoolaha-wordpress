@@ -77,6 +77,10 @@ trait Options
         if ($value === $old || Wp_Text::maybe_serialize($value) === Wp_Text::maybe_serialize($old)) {
             return false;
         }
+        // Core: a stored value equal to the registered default counts as "missing". The option is added again, so its autoload flag is lost.
+        if (isset($this->blog->options[$option]) && $this->hooks->apply("default_option_{$option}", false, [$option, false]) === $old) {
+            unset($this->blog->options[$option]);
+        }
         if (! isset($this->blog->options[$option])) {
             return $this->add_option($option, $value, '', $autoload ?? 'yes');
         }

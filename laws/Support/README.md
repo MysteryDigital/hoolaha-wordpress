@@ -47,7 +47,7 @@ protected function afterRun(): void
 | `connect($key, $brand = null)` | Administrator saves key (and brand) through the real settings form |
 | `submit_settings($changes, $nonce)` | Post the settings form as a browser does: unnamed fields keep their stored value, the key field is blank |
 | `save_settings($fields, $nonce, $option_page)` | Post exactly these fields to `options.php`. Fields you leave out arrive as null (the brand ID is cleared, as in WordPress) |
-| `admin_post($action, $params, $nonce, $nonce_action)` | POST to `admin-post.php`. Returns `Request_Result`. `$nonce`: `valid`, `missing`, `stale`, `wrong_action`, `other_user`, `garbage`. The nonce action defaults to the action name (`hoolaha_share_retry_<id>` for retry) |
+| `admin_post($action, $params, $nonce, $nonce_action)` | POST to `admin-post.php`. Returns `Request_Result`. `$nonce`: `valid`, `missing`, `stale`, `wrong_action`, `other_user`, `garbage`. The nonce action defaults to the action name (`hoolaha_share_retry_<id>` for retry; pass `$nonce_action` for `hoolaha_share_approve`, which is `hoolaha_share_approve_<id>`) |
 | `visit_screen($screen, $query)` | Output of an admin screen: `plugins`, `dashboard`, `edit-post`, a menu slug (`hoolaha`, `hoolaha-articles`) or `post` with `['post' => $id]` (editor and meta boxes). A refusal comes back as the die message and sets `$fx->last_died` |
 | `editor_save($post_id, $fields, $nonce, $share_nonce)` | Save the post editor form: nonce, capability, contributors cannot publish, then `save_post` with `$_POST` set (meta box fields go in `$fields`, e.g. `hoolaha_share_enabled`) |
 | `front_request($post_id = null)` | A visitor's page view. Returns `output`, `content`, `raw`, `plugin_changed_content` |
@@ -186,6 +186,7 @@ These surprised the first law; they are core behaviour, not harness quirks.
 - Options are strings in the database: `update_option('x', 5)` reads back `'5'`; arrays round-trip serialised.
 - Drafts have a floating date; publishing one sets its date to now. `publish` with a date a minute or more ahead becomes `future`, and `publish_future_post` cron publishes it.
 - `transition_post_status` fires on every save, also `publish` to `publish`. Revisions are posts and fire it and `save_post` too (`wp_is_post_revision()` tells them apart).
+- `update_option()` on an option whose stored value equals its registered default (`register_setting` `default`) adds it again with autoload on. Found by `just wp-test` (real WordPress), then modelled here.
 - `wp_schedule_single_event()` drops an event when an identical one (same hook and args) is due within ten minutes of it.
 - `wp_safe_remote_get()` does not block link-local addresses (`169.254.x.x`) or IPv6 literals, and `limit_response_size` truncates silently.
 - `wp_kses_post()` removes disallowed tags but keeps their text: `<script>x</script>` becomes `x`.
@@ -206,3 +207,5 @@ What the fakes do not model. A passing law does not cover these.
 - **Constants**: `HOOLAHA_API_KEY`, `HOOLAHA_API_BASE_URL`, `WP_DEBUG_LOG`, `DOING_AUTOSAVE` and `WP_UNINSTALL_PLUGIN` are defined once for the process and made to "exist" or not by `defined()` overrides in the `Hoolaha\*` namespaces (`shims/plugin-ns.php`). The same overrides give the plugin the fake clock for `time()` and a log sink for `error_log()`. Code outside those namespaces, and a plugin that calls `\defined()` or `\time()` with a leading backslash, bypasses them.
 - **Exit**: `exit` after a redirect is skipped because the redirect throws first. An `exit` the plugin runs without a redirect or `wp_die` would end the process.
 - **Network**: no TLS, DNS beyond `Fake_Http::$dns`, cookies, proxies, compression or chunked bodies.
+
+For what fakes cannot show, `just wp-test` runs the plugin in real WordPress (tests/wp): Hoolaha is this `Fake_Hoolaha`, answered at the HTTP layer by tests/wp/hoolaha-fake-http.php.

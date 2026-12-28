@@ -72,6 +72,14 @@ if (! function_exists('get_user_by')) {
     }
 }
 
+if (! function_exists('get_users')) {
+    function get_users($args = [])
+    {
+        $w = Laws\Support\Fake_Wp::current();
+        return $w->get_users((array) $args);
+    }
+}
+
 if (! function_exists('is_super_admin')) {
     function is_super_admin($user_id = false)
     {

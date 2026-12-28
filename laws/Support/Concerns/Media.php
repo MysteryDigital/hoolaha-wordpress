@@ -19,6 +19,9 @@ trait Media
     /** @var list<string> */
     public array $temp_files = [];
 
+    /** When true the media library refuses every sideload (disk full, folder not writable). Core leaves the temp file where it is. */
+    public bool $sideload_fails = false;
+
     public function wp_tempnam(string $filename = ''): string|false
     {
         $path = tempnam(sys_get_temp_dir(), 'hlaw');
@@ -92,6 +95,9 @@ trait Media
         $tmp = $file_array['tmp_name'];
         if (! is_file($tmp) || filesize($tmp) === 0) {
             return new \WP_Error('upload_error', 'File is empty. Please upload something more substantial. This error could also be caused by uploads being disabled in your php.ini or by post_max_size being defined as smaller than upload_max_filesize in php.ini.');
+        }
+        if ($this->sideload_fails) {
+            return new \WP_Error('upload_error', 'Unable to create the upload directory.');
         }
         $name = Wp_Text::sanitize_file_name($file_array['name']);
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));

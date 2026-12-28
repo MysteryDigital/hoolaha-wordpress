@@ -11,6 +11,7 @@ use Lexlegis\Law;
 
 /**
  * L08: failed shares back off and stop. Stories E16 (no tight loop), C4 (publishing never waits), C5 (retry).
+ * Also: a button the editor shows does something, and a job that wakes up for a share that is not waiting does nothing.
  *
  * The oracle for the failure kinds is the contract: an outage, a rate limit without a code and a 5xx may succeed
  * later; a rejected key or scope, a channel that is not connected and a plan or daily quota never will.
@@ -35,6 +36,8 @@ final class ShareRetryLaw extends Law
 
     private int $post;
 
+    private bool $sharing = true;
+
     /** Fault now active upstream, 'none' when healthy. */
     private string $fault = 'none';
 
@@ -56,6 +59,7 @@ final class ShareRetryLaw extends Law
         $this->post = $this->fx->create_post();
         $this->fx->publish_post($this->post);
         $this->fault = 'none';
+        $this->sharing = true;
         $this->delays = [];
         $this->final = [];
     }
@@ -91,8 +95,8 @@ final class ShareRetryLaw extends Law
                     $this->run_cron();
                 }
             }),
-            // C5: only a user who may edit and publish the post, with a good nonce, can queue a share.
-            $this->action('click_retry_refused', ['nonce' => Gen::choice(['valid', 'valid', 'stale', 'wrong_action', 'other_user', 'garbage', 'missing']), 'role' => Gen::choice(['administrator', 'subscriber', 'contributor', 'author'])], function (string $nonce, string $role): void {
+            // C5: only a user who may edit and publish the post, with a good nonce, can queue a share (a copy editor edits but cannot publish).
+            $this->action('click_retry_refused', ['nonce' => Gen::choice(['valid', 'valid', 'stale', 'wrong_action', 'other_user', 'garbage', 'missing']), 'role' => Gen::choice(['administrator', 'subscriber', 'contributor', 'author', 'copy_editor'])], function (string $nonce, string $role): void {
                 if ($nonce === 'valid' && $role === 'administrator') {
                     return;
                 }
@@ -105,6 +109,34 @@ final class ShareRetryLaw extends Law
                 }
                 $this->assertSame($before, [$this->stored(), $this->pending_events(), count($this->share_calls())], "C5: Retry with a $nonce nonce as $role changed the share.");
             }),
+            // C5: the box shows Retry or Share again exactly when pressing it queues the share; no button that does nothing.
+            $this->action('button_matches_click', [], function (): void {
+                $html = $this->fx->visit_screen('post', ['post' => $this->post]);
+                $shown = preg_match('/<button type="submit" form="hoolaha-share-action" class="button">(Retry|Share again)<\/button>/', $html) === 1;
+                $this->assertFalse($shown && ! $this->sharing, 'C5: Retry or Share again is shown although sharing is switched off for the post.');
+                $before = [$this->stored(), $this->pending_events()];
+                $sent = count($this->share_calls());
+                $this->fx->admin_post('hoolaha_share_retry', ['post_id' => $this->post]);
+                $this->assertCount(0, $this->share_calls_since($sent), 'C4: Retry must only queue the share, never call Hoolaha itself.');
+                if ($shown) {
+                    $this->assertSame('scheduled', $this->stored()['status'] ?? null, 'C5: the box offered a button and pressing it did not queue the share.');
+                    $this->assertCount(1, $this->pending_events(), 'C5: pressing the button must queue one job.');
+                } else {
+                    $this->assertSame($before, [$this->stored(), $this->pending_events()], 'C5: with no button shown, the retry request must change nothing.');
+                }
+            }),
+            // Sharing is switched off in the box while a retry is queued: the job must not send (C3, C5).
+            $this->action('set_sharing', ['on' => Gen::bool()], function (bool $on): void {
+                $this->fx->editor_save($this->post, $on ? ['hoolaha_share_enabled' => '1'] : []);
+                $this->sharing = $on;
+            }),
+            // Something wakes the job for a share that already has its outcome: nothing may be sent (C2, E16).
+            $this->action('stray_event', [], function (): void {
+                $before = [$this->stored(), count($this->share_calls())];
+                $this->fx->wp->wp_schedule_single_event($this->fx->wp->now, Data::CRON_SHARE, [$this->post]);
+                $this->fx->run_due_cron();
+                $this->assertSame($before, [$this->stored(), count($this->share_calls())], 'E16: a job for a share that is not waiting must send nothing and change nothing.');
+            })->when(fn (): bool => in_array($this->stored()['status'] ?? '', ['posted', 'partial', 'failed', 'queued'], true)),
             $this->action('click_retry', [], function (): void {
                 $sent = count($this->share_calls());
                 $before = $this->stored();
