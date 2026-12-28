@@ -142,6 +142,19 @@ Data the plugin handles: the Hoolaha API key (a secret), article content coming 
 | E16 | P2 | As a site owner, failed calls back off and do not retry in a tight loop, so a bad key or an outage cannot hammer Hoolaha or slow my site. |
 | E17 | P3 | As a multisite admin, each site stores its own key. One site's key is never readable from another site, and a super admin sees the same masked view as anyone. |
 
+### F. Supportability: understandable problems and a manual bug report
+
+| ID | P | Story |
+|----|---|-------|
+| F1 | P1 | As a non-technical site owner, a "Hoolaha health" panel tells me in plain words whether everything works, and when something does not it says what is wrong, the likely cause, and what to do next. No error codes or stack traces without a plain explanation. |
+| F2 | P1 | As a site owner, every entry in the activity log reads as a sentence I understand ("Sharing 'My post' to LinkedIn failed: the channel was disconnected in Hoolaha. Reconnect it at hoolaha.net."), marked as OK, problem or warning, with the time in my site's timezone. |
+| F3 | P1 | As a site owner, the plugin spots common causes by itself and names them: key refused or lacking a scope, Hoolaha unreachable, monthly quota used, a channel no longer connected, WP-Cron disabled or not running so shares and imports never start, a share or import stuck for hours, a cover image blocked, a security plugin blocking outbound requests. Each cause has a plain explanation and a fix. |
+| F4 | P1 | As a site owner whom support asked for details, I can open "Bug report", review the text, and copy it myself. It is plain text in a read-only box with a clear note saying what it contains and that nothing is sent anywhere. |
+| F5 | P1 | As a site owner, the plugin never sends logs or a bug report anywhere by itself. There is no button that uploads, emails or posts it. I decide whether to paste it into a support message. |
+| F6 | P1 | As a privacy-conscious owner, the log and the bug report never contain the API key (not even masked), user emails or logins, post content beyond a short title, or the site address. Titles in the log are cut short. I can read the whole report before I share it. |
+| F7 | P1 | As a site owner, the log is bounded (recent entries only) and I can clear it. Clearing needs the right capability and a nonce, and removes only the log. |
+| F8 | P2 | As support staff, the bug report has stable sections (versions, connection state, settings that are not secret, feature switches, cron state, detected problems with their codes, recent log entries) so reports are easy to compare. Every plain-language message also carries a short problem code, so I can look it up. |
+
 ## Non-goals for v1
 
 - Configuring anything in Hoolaha from WordPress: brands, topics, article schedule, regenerating or deleting articles, connecting channels, plans and billing.

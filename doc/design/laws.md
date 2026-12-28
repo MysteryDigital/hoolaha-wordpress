@@ -1,6 +1,6 @@
 # Lexlegis laws for the v1 stories
 
-A law states a rule that must always hold. lexlegis calls the plugin's code in many random orders with random values and looks for a sequence that breaks the rule. Each of the 55 stories in `doc/prd/v1-connect-import-share.md` is covered by at least one law below.
+A law states a rule that must always hold. lexlegis calls the plugin's code in many random orders with random values and looks for a sequence that breaks the rule. Each of the 63 stories in `doc/prd/v1-connect-import-share.md` is covered by at least one law below.
 
 ## Harness the laws need (build first)
 
@@ -29,6 +29,8 @@ The fixture, the fakes and their fidelity limits are in `laws/Support/README.md`
 | L12 ScreenOutputLaw | random state (hostile article titles, channel handles and error messages, revoked key, outage) x render every admin screen, privacy text, Site Health data and a front-end request | No raw script or unescaped markup from data. The key never appears and Site Health shows at most a masked key. The disclosure with terms and privacy links comes before the key field. The signup link carries only `utm_source`. The front end gets no output from the plugin except the optional disclosure inside content. The privacy text names the host and the data sent. Every input has a label and status text is in a live region. The uninstall text lists exactly what `Data` removes. |
 | L13 NoticesLaw | visit screens, dismiss, change state (no key, revoked, outage), switch user | A notice is shown only to administrators and only on the plugin's screens or the Plugins list. A dismissed notice never returns until its state changes. At most one prompt is on screen at a time. The welcome notice shows only with no key. |
 | L14 TranslationLaw | pick a source file, pick a translatable call | Every call uses a literal `hoolaha` text domain, placeholders have translator comments, and every message is in `languages/hoolaha.pot`. (Weak fit for a sequence search, so it also stays a phpcs and CI check.) |
+| L16 DiagnosticsLaw | connect, revoke or restore the key, outage, block outbound requests, switch WP-Cron off, quota used up, channel disconnected upstream, bad cover, publish, import (hostile titles, emails, a very long title), a share 899 or 901 seconds late, a share waiting 7199 or 7201 seconds, two or three bad covers, advance the clock, run cron, clear the log as any role with any nonce, flood the log, open the screen as a low role | The panel names exactly the causes that exist (key refused, Hoolaha unreachable, WP-Cron off, tasks more than 15 minutes late, a share stuck over 2 hours, outbound requests blocked, a problem seen 3 times in a day, a used-up limit) and nothing else; fixing a cause removes its finding; a healthy site gets one status line. Every finding has a code, a title that is not the code or a status number, a cause and a fix, and a level word. Log lines are sentences with the right level and code (cover failed, channel disconnected, limit reached, key refused), titles cut short, no email, link, key or post content, at most 200 lines. Rendering sends no request to any host. The screen has no upload or send control and no form with an outside address. Clearing the log needs `manage_options` and a nonce and changes nothing else. |
+| L17 BugReportLaw | connect, revoke or restore the key, outage, WP-Cron off, quota, publish and import with hostile titles and emails, change the active plugins, write a poisoned log line (key, email, site address), flood the log, clear it, advance the clock, run cron | The report has all seven sections in one order. It never holds the key (full, masked or its start), an email address, the site address or host, a post body or excerpt, even when the log option was poisoned directly. Plugins are folder names only. State, cron switch, scheduled tasks with UTC time and lateness, and the problem codes equal the real state and the panel. The log section holds the last 50 entries, newest first, with ISO time, level and code. Building it sends no request to any host. |
 | L15 StoredDataLaw | random activity by random users on random sites (single site and multisite) | The plugin stores no visitor or user personal data (no emails or logins in its options or meta). On multisite one site's key and settings are never readable from another site. |
 
 ## Story coverage
@@ -52,6 +54,14 @@ The fixture, the fakes and their fidelity limits are in `laws/Support/README.md`
 | | | C11 | L09 | E8 | L01, L10 |
 | | | C12 | L09 | E9 | L10 |
 | | | C13 | L04, L07 | E10 | L01, L02, L12 |
+| | | F1 | L16 | | |
+| | | F2 | L16 | | |
+| | | F3 | L16 | | |
+| | | F4 | L17 | | |
+| | | F5 | L16, L17 | | |
+| | | F6 | L16, L17 | | |
+| | | F7 | L16, L03 | | |
+| | | F8 | L16, L17 | | |
 | | | | | E11 | L12 |
 | | | | | E12 | L12 |
 | | | | | E13 | L15 |
@@ -80,6 +90,8 @@ State at the end of the build, 2026-12-28. Laws are random, so a law that passes
 | L11 | `UninstallLaw` | passing | A7, E15 |
 | L12 | `ScreenOutputLaw` | passing (all screens, the log screen, heading order, `aria-describedby`, fieldsets, table scope, announced errors) | A1, A7, C13, D1, D3, D6, E1, E5, E10 |
 | L12 | `PrivacyDisclosureLaw` | passing (Site Health section, key mask, privacy text including hourly auto-import) | E11, E12 |
+| L16 | `DiagnosticsLaw` | passing (see "Mutation results") | F1, F2, F3, F5, F6, F7, F8 |
+| L17 | `BugReportLaw` | passing | F4, F5, F6, F8 |
 | L13 | `NoticesLaw` | passing | A1, A5, D4, E2 |
 | L14 | `TranslationLaw` | passing | D5 |
 | L15 | `StoredDataLaw` | passing (log per site, stale import lock removed by uninstall) | C13, D7, E13, E15, E17 |
@@ -96,6 +108,8 @@ Mutations of `src/` tried by hand against the laws and the unit tests together. 
 - `ShareSelectionLaw`: testing the category at publication again fails "C9: a post published before its categories were saved must still queue its share."
 - `PrivacyDisclosureLaw`: unescaped log text, a missing help-text id, an unmasked key, an unprivileged log screen and a log option missing from the uninstall list each failed a law.
 
+- `DiagnosticsLaw` and `BugReportLaw`: 37 of 38 broken versions of the plugin failed one of the two (a skipped cron, outbound, stuck-share or key check, a threshold moved, a wrong code in the importer or the share job, a log without scrubbing, a report without one redaction, an external form, a send link, a section missing, a masked key, an HTTP call while building the report, an unchecked nonce or capability on the clear action). Several first survived and led to targeted actions: the edges of 15 minutes, 2 hours and "3 in a day".
+
 Surviving mutants (all judged not a law gap):
 
 | Law | Mutation | Why it survives |
@@ -106,6 +120,7 @@ Surviving mutants (all judged not a law gap):
 | ImportLaw | `Auto_Import::run()` does not check `wanted()` | Equivalent. `sync()` on `init` clears the event before cron can fire it, so `run()` is not reached while off. Killed by `AutoImportTest::test_does_nothing_when_off_disconnected_or_without_a_brand`. |
 | OutboundDataLaw | transport no longer refuses a call without a key | Equivalent in this law's black-box view: every caller already guards on the key. Killed by `TransportBoundaryLaw` (listing articles without a key must not reach the network). |
 | OutboundDataLaw | `admin_init` probe runs even without a key | Equivalent. `Connection_Status::check()` returns early with no key and sends nothing. Layered guard. |
+| DiagnosticsLaw | `Log_Screen::render()` has no capability check | Equivalent in the harness: the Tools menu entry needs `manage_options`, and the fake dispatcher refuses first. Killed by `LogScreenTest::test_the_screen_and_the_clear_action_refuse_without_the_capability`. |
 | PrivacyDisclosureLaw | Site Health mask shows the last four of a key under 16 characters | Equivalent under E11, which allows the last four characters at most. Killed by `SiteHealthTest` (a short key shows `****`). |
 | ShareSelectionLaw | job connection check before sending; blank caption fallback | The job connection check is backed by the channel-list check, so removing it changes nothing outside. The editor save removes a whitespace-only caption, so the law cannot reach it. Both are killed by unit tests. |
 
@@ -114,6 +129,9 @@ Surviving mutants (all judged not a law gap):
 - **Plugin bug:** the category test at publication missed posts the block editor saves in two steps (status first, categories after). Fixed: only the job and the approval test the category.
 - **Plugin bug:** a channel-list outage in the job cost one attempt and then the publish call cost another, and a failed list hid the send. Fixed: if the list cannot be read the job sends as chosen.
 - **Law gap:** row check boxes with their own label were wrongly required to sit in a fieldset (`ScreenOutputLaw` D6). Narrowed to groups.
+- **Plugin bug (L17):** the active plugin list stripped the space from a folder name such as `my plugin`. Fixed: spaces stay.
+- **Law narrowed (L12 E5):** the rule "no event handler attribute" now allows exactly one fixed handler, `onfocus="this.select()"` on `textarea#hoolaha-bug-report` (story F4 asks for it). Any other handler, and any handler built from data, still fails.
+- **Law updated (L15 C13):** the log line limit went from 300 to 400 characters, because a full sentence with the cause and the fix does not fit in 300.
 - **Model gaps:** the cached channel list (5 minutes) made `ShareSelectionLaw` expect a skip the plugin could not know about; an upstream channel change now expires it in the model.
 
 ### Fidelity limits of the fakes
