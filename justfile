@@ -27,8 +27,12 @@ lint: build
 analyse: build
     {{run}} composer analyse
 
-# Run lint and analyse
-check: lint analyse
+# Run PHPUnit
+test: build
+    {{run}} composer test
+
+# Run lint, analyse and test
+check: lint analyse test
 
 # Open a shell in the container
 shell: build

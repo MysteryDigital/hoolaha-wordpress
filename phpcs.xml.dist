@@ -23,4 +23,15 @@
 			<property name="prefixes" type="array"><element value="hoolaha"/><element value="Hoolaha"/></property>
 		</properties>
 	</rule>
+
+	<!-- Tests follow PSR-4 file names and need no doc blocks on every method. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
 </ruleset>

@@ -23,3 +23,4 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: composer lint
       - run: composer analyse
+      - run: composer test
