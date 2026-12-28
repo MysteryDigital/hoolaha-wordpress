@@ -1,0 +1,8 @@
+---
+exclude_paths:
+  - ".agents/**"
+  - ".claude/**"
+  - "vendor/**"
+  - "languages/**"
+  - "tests/**"
+  - "skills-lock.json"
