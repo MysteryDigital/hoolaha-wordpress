@@ -142,3 +142,13 @@ namespace Hoolaha\Share {
         }
     }
 }
+
+namespace Hoolaha\Activity {
+    // The log stamps entries with the fake clock.
+    if (! function_exists(__NAMESPACE__ . '\\time')) {
+        function time(): int
+        {
+            return \Laws\Support\Plugin_Env::time();
+        }
+    }
+}

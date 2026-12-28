@@ -18,7 +18,7 @@ $hoolaha_law_constants = [
     'WP_DEBUG_LOG' => true,
     'DOING_AUTOSAVE' => true,
     'HOOLAHA_API_KEY' => 'hk_const_0001',
-    'HOOLAHA_API_BASE_URL' => 'https://staging.hoolaha.example/api',
+    'HOOLAHA_API_BASE_URL' => 'http://staging.hoolaha.example/api',
     'WP_UNINSTALL_PLUGIN' => 'hoolaha/hoolaha.php',
 ];
 foreach ($hoolaha_law_constants as $hoolaha_name => $hoolaha_value) {

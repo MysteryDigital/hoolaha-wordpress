@@ -10,9 +10,9 @@ use Lexlegis\Gen;
 use Lexlegis\Law;
 
 /**
- * L15 (stories E13, E17, D7): on a multisite network, whoever uses the plugin and whoever visits,
+ * L15 (stories C13, E13, E17, D7): on a multisite network, whoever uses the plugin and whoever visits,
  * the plugin keeps no personal data of users or visitors, each site keeps and uses only its own key,
- * and uninstall leaves nothing behind on any site.
+ * the activity log is per site and holds no personal data, and uninstall leaves nothing behind on any site.
  *
  * Runs on multisite only: a fixture mode cannot be chosen per run without breaking replay.
  * The personal data rule is the same on a single site and is also seen by OutboundDataLaw and UninstallLaw.
@@ -159,6 +159,30 @@ final class StoredDataLaw extends Law
                 $this->fx->advance_clock($seconds);
                 $this->on_site($site, fn () => $this->fx->run_due_cron());
             })->when($live),
+            // The Import and Share code writes these lines (C13); the law writes one directly so uninstall and the scans always have a log to look at.
+            $this->action('log_activity', ['site' => $site, 'type' => Gen::choice(['import', 'share'])], function (int $site, string $type): void {
+                $this->on_site($site, fn () => $this->fx->request('admin', fn () => \Hoolaha\Activity\Log::add($type, 'Event ' . ++$this->serial . ' <b onclick="x">bold</b>')));
+                $entries = (array) $this->fx->on_site($site, fn () => $this->fx->wp->get_option('hoolaha_activity_log', []));
+                $this->assertStringNotContainsString('<', (string) end($entries)['message'], 'C13: a log line is stored as plain text.');
+            })->when($live),
+            // A fatal error inside an import skips its cleanup and leaves the lock option the importer added (E15).
+            $this->action('import_crash', ['site' => $site], function (int $site): void {
+                $this->on_site($site, fn () => $this->fx->wp->add_option('hoolaha_import_lock_' . md5("crash:{$site}"), $this->fx->wp->now, '', false));
+            })->when($live),
+            // C13: the log is capped and each line is short, so a busy site never grows an option without bound.
+            $this->action('log_flood', ['site' => $site], function (int $site): void {
+                $this->on_site($site, fn () => $this->fx->request('admin', function (): void {
+                    for ($i = 1; $i <= 230; $i++) {
+                        \Hoolaha\Activity\Log::add('share', "Flood {$i} " . str_repeat('x', 400));
+                    }
+                }));
+                $entries = (array) $this->fx->on_site($site, fn () => $this->fx->wp->get_option('hoolaha_activity_log', []));
+                $this->assertLessThanOrEqual(200, count($entries), 'C13: the activity log keeps at most 200 lines.');
+                $this->assertStringStartsWith('Flood 230 ', (string) end($entries)['message'], 'C13: when the log is full the newest line stays and the oldest go.');
+                foreach ($entries as $entry) {
+                    $this->assertLessThanOrEqual(300, mb_strlen((string) $entry['message']), 'C13: a log line holds at most 300 characters.');
+                }
+            })->when($live),
             $this->action('visitor', ['site' => $site, 'n' => Gen::int(1, 200), 'with_post' => Gen::bool()], function (int $site, int $n, bool $with_post): void {
                 $ip = "198.51.100.{$n}";
                 $agent = "CanaryBrowser/{$n}.0 (visitor{$n}x)";
@@ -176,7 +200,7 @@ final class StoredDataLaw extends Law
                     unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_USER_AGENT'], $_COOKIE['comment_author_email_hash']);
                 }
             })->when($live),
-            $this->action('view_screens', ['site' => $site, 'who' => Gen::choice(['administrator', 'super_admin']), 'screen' => Gen::choice(['hoolaha', 'hoolaha-articles', 'plugins', 'dashboard', 'health'])], function (int $site, string $who, string $screen): void {
+            $this->action('view_screens', ['site' => $site, 'who' => Gen::choice(['administrator', 'super_admin']), 'screen' => Gen::choice(['hoolaha', 'hoolaha-articles', 'hoolaha-activity', 'plugins', 'dashboard', 'health'])], function (int $site, string $who, string $screen): void {
                 $this->on_site($site, function () use ($site, $who, $screen): void {
                     $who === 'super_admin' ? $this->fx->as_user('super_admin') : $this->act_as('administrator');
                     $out = $screen === 'health' ? json_encode($this->fx->site_health_info()) . json_encode($this->fx->privacy_policy_content()) : $this->fx->visit_screen($screen);
@@ -193,6 +217,23 @@ final class StoredDataLaw extends Law
                     'server_error' => $h->force_status = $on ? 503 : null,
                     'unauthorized_body' => $h->force_status = $on ? 401 : null,
                 };
+            })->when($live),
+            // E17: a key sitting in a network option under the plugin's name (planted by something else) is not this site's key.
+            $this->action('foreign_network_key', ['site' => $site, 'other' => $site], function (int $site, int $other): void {
+                if ($other === $site || $this->connected[$site]) {
+                    return;
+                }
+                $this->fx->wp->update_site_option('hoolaha_api_key', $this->keys[$other]);
+                try {
+                    $sent = $this->on_site($site, function (): void {
+                        $this->act_as('administrator');
+                        $this->fx->visit_screen('hoolaha');
+                        $this->fx->run_due_cron();
+                    });
+                    $this->assertSame([], $sent, "E17: site {$site} has no key of its own, so it must send nothing, whatever the network options hold.");
+                } finally {
+                    unset($this->fx->wp->network_options['hoolaha_api_key']);
+                }
             })->when($live),
             $this->action('network_uninstall', [], function (): void {
                 $this->fx->uninstall();

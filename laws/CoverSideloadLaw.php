@@ -76,8 +76,13 @@ final class CoverSideloadLaw extends Law
                 'type' => Gen::choice(self::TYPES),
                 'size' => Gen::choice(['small', 'small', 'max_minus_one', 'max', 'over']),
                 'lying' => Gen::bool(),
-            ], function (string $scheme, string $host, string $redirect, string $type, string $size, bool $lying): void {
-                $this->import_cover($scheme, $host, $redirect, $type, $size, $lying);
+                'library_full' => Gen::choice([false, false, false, true]),
+            ], function (string $scheme, string $host, string $redirect, string $type, string $size, bool $lying, bool $library_full): void {
+                $this->fx->wp->sideload_fails = $library_full;
+                if ($library_full) { // Only a cover that passes every check reaches the library, so make this one pass.
+                    [$scheme, $host, $redirect, $type, $size] = ['https', 'public', 'none', 'png', 'small'];
+                }
+                $this->import_cover($scheme, $host, $redirect, $type, $size, $lying, $library_full);
             }),
             $this->action('wait', ['seconds' => Gen::int(1, 3600)], function (int $seconds): void {
                 $this->fx->advance_clock($seconds);
@@ -131,7 +136,7 @@ final class CoverSideloadLaw extends Law
         }
     }
 
-    private function import_cover(string $scheme, string $host, string $redirect, string $type, string $size, bool $lying): void
+    private function import_cover(string $scheme, string $host, string $redirect, string $type, string $size, bool $lying, bool $library_full = false): void
     {
         $slug = 'cover-' . ++$this->n;
         if ($size !== 'small' && ($this->big_used || ! in_array($type, ['png', 'jpg', 'gif', 'webp'], true))) {
@@ -161,14 +166,14 @@ final class CoverSideloadLaw extends Law
         $too_big = in_array($size, ['max', 'over'], true); // Exactly 10 MB is already too big: the rule is "under 10 MB".
         // Allowed: HTTPS on a public address with no redirect, a real image of an allowed type under 10 MB, an answer in time.
         $stored = $scheme === 'https' && $host === 'public' && $final_scheme === 'https' && $final_host === 'public'
-            && $redirect === 'none' && $served && ! $too_big; // The plugin follows no redirect: a CDN hop is refused, never followed into http or a private host.
+            && $redirect === 'none' && $served && ! $too_big && ! $library_full; // The plugin follows no redirect: a CDN hop is refused, never followed into http or a private host.
         $bytes = $served ? Fake_Web::image_bytes($type, $size === 'max_minus_one' ? self::MAX_BYTES - 1 : 2048) : '';
 
         $this->fx->hoolaha->add_article($this->brand, $slug, "Cover {$slug}", "Body.\n", 'Excerpt.', $start);
         $this->fx->as_user('editor');
         $before = $this->fx->wp->get_posts(['post_type' => 'post', 'post_status' => 'any', 'fields' => 'ids', 'numberposts' => -1]);
         $result = $this->fx->admin_post('hoolaha_import_article', ['slug' => $slug]);
-        $label = "scheme={$scheme} host={$host} redirect={$redirect} type={$type} size={$size} lying=" . ($lying ? 'yes' : 'no');
+        $label = ($library_full ? 'library full ' : '') . "scheme={$scheme} host={$host} redirect={$redirect} type={$type} size={$size} lying=" . ($lying ? 'yes' : 'no');
 
         $this->assertTrue($result->completed(), "B3: the import must finish whatever happens to the cover ({$label}).");
         $created = array_values(array_diff($this->fx->wp->get_posts(['post_type' => 'post', 'post_status' => 'any', 'fields' => 'ids', 'numberposts' => -1]), $before));

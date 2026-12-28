@@ -549,7 +549,7 @@ final class Plugin_Fixture
                     }
                 }
             }
-            return ['options' => $options, 'meta' => $meta, 'cron' => array_values(array_filter($wp->cron_events(), static fn (array $e): bool => $e['hook'] === Data::CRON_SHARE))];
+            return ['options' => $options, 'meta' => $meta, 'cron' => array_values(array_filter($wp->cron_events(), static fn (array $e): bool => in_array($e['hook'], [Data::CRON_SHARE, Data::CRON_AUTO_IMPORT], true)))];
         });
     }
 
@@ -573,7 +573,7 @@ final class Plugin_Fixture
                     }
                 }
             }
-            $cron = array_values(array_unique(array_filter(array_column($this->wp->cron_events(), 'hook'), static fn (string $h): bool => str_starts_with($h, 'hoolaha') && $h !== Data::CRON_SHARE)));
+            $cron = array_values(array_unique(array_filter(array_column($this->wp->cron_events(), 'hook'), static fn (string $h): bool => str_starts_with($h, 'hoolaha') && ! in_array($h, [Data::CRON_SHARE, Data::CRON_AUTO_IMPORT], true))));
             return ['options' => $options, 'meta' => array_values($meta_keys), 'cron' => $cron];
         });
     }
@@ -618,7 +618,7 @@ final class Plugin_Fixture
         $this->wp->constants['HOOLAHA_API_KEY'] = $on;
     }
 
-    /** Whether wp-config.php defines HOOLAHA_API_BASE_URL (its value is https://staging.hoolaha.example/api). */
+    /** Whether wp-config.php defines HOOLAHA_API_BASE_URL (its value is http://staging.hoolaha.example/api: a developer override the plugin must refuse, since only HTTPS may carry the key). */
     public function define_base_url_constant(bool $on): void
     {
         $this->wp->constants['HOOLAHA_API_BASE_URL'] = $on;

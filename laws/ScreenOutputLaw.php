@@ -11,7 +11,7 @@ use Lexlegis\Law;
 
 /**
  * L12: every screen the plugin draws, in any state and with hostile data, stays safe, accessible and key-free.
- * Stories: A1, A7, D1, D3, D6, E1, E5, E10 (and E11/E12 output, see PrivacyDisclosureLaw for their existence).
+ * Stories: A1, A7, C13, D1, D3, D4, D6, E1, E5, E10, E11 and E12 output (PrivacyDisclosureLaw checks what those two must say).
  */
 final class ScreenOutputLaw extends Law
 {
@@ -31,6 +31,8 @@ final class ScreenOutputLaw extends Law
 
     private int $posts = 0;
 
+    private bool $log_seeded = false;
+
     /** @var list<int> */
     private array $post_ids = [];
 
@@ -47,6 +49,7 @@ final class ScreenOutputLaw extends Law
         $this->connected = $this->constant = $this->stored = false;
         $this->articles = $this->posts = 0;
         $this->post_ids = $this->seen = [];
+        $this->log_seeded = false;
     }
 
     protected function afterRun(): void
@@ -56,7 +59,7 @@ final class ScreenOutputLaw extends Law
 
     protected function actions(): array
     {
-        $screens = ['hoolaha', 'hoolaha-articles', 'plugins', 'dashboard', 'edit-post', 'post'];
+        $screens = ['hoolaha', 'hoolaha-articles', 'hoolaha-activity', 'plugins', 'dashboard', 'edit-post', 'post'];
         $roles = ['administrator', 'administrator', 'administrator', 'editor', 'author', 'subscriber'];
 
         return [
@@ -96,6 +99,20 @@ final class ScreenOutputLaw extends Law
                 $this->fx->run_due_cron();
                 $this->post_ids[] = $id;
             }),
+            // Whatever is in the log option, the screen must escape it: other code, a backup restore or a hand edit can write there.
+            $this->action('seed_log', ['n' => Gen::int(1, 4)], function (int $n): void {
+                $entries = [];
+                foreach (array_slice(Fake_Hoolaha::HOSTILE, 0, $n) as $i => $bad) {
+                    $entries[] = ['time' => $this->fx->wp->now - $i, 'type' => $i % 2 === 0 ? 'import' : 'share', 'message' => 'LOGMARK ' . $bad];
+                }
+                $this->fx->wp->update_option('hoolaha_activity_log', $entries);
+                $this->log_seeded = true;
+            }),
+            $this->action('visit_log', ['role' => Gen::choice($roles)], function (string $role): void {
+                $this->fx->as_user($role);
+                $this->seen[] = ['hoolaha-activity', $role, $this->fx->visit_screen('hoolaha-activity')];
+                $this->fx->as_user('administrator');
+            })->when(fn (): bool => $this->log_seeded),
             $this->action('visit', ['screen' => Gen::choice($screens), 'role' => Gen::choice($roles), 'notice' => Gen::choice(['', 'checked', 'disconnected', 'locked', '<script>alert(1)</script>'])], function (string $screen, string $role, string $notice): void {
                 $this->fx->as_user($role);
                 $query = $notice === '' ? [] : ['hoolaha_notice' => $notice];
@@ -105,8 +122,22 @@ final class ScreenOutputLaw extends Law
                     }
                     $query['post'] = $this->post_ids[0];
                 }
-                $this->seen[] = [$screen, $role, $this->fx->visit_screen($screen, $query)];
+                $html = $this->fx->visit_screen($screen, $query);
+                $this->seen[] = [$screen, $role, $html];
                 $this->fx->as_user('administrator');
+                if ($screen === 'hoolaha' && $role === 'administrator' && $this->fx->last_died === null && $html !== '') {
+                    $this->assertNotice($notice, $html);
+                }
+            }),
+            // The stored share result is read back from post meta: a restore, a migration or another plugin can write anything there, so the box must escape the message.
+            $this->action('seed_share_result', ['bad' => Gen::choice(Fake_Hoolaha::HOSTILE)], function (string $bad): void {
+                if ($this->post_ids === []) {
+                    $this->post_ids[] = $this->fx->create_post(['post_title' => 'Seeded']);
+                }
+                $id = $this->post_ids[0];
+                $this->fx->wp->update_post_meta($id, \Hoolaha\Data::META_SHARE_RESULT, ['rev' => 1, 'post_id' => '', 'status' => 'failed', 'channels' => [], 'message' => $bad, 'attempts' => 0, 'updated_at' => $this->fx->wp->now]);
+                $this->fx->as_user('administrator');
+                $this->seen[] = ['post', 'administrator', $this->fx->visit_screen('post', ['post' => $id])];
             }),
             $this->action('front', [], function (): void {
                 $this->fx->as_visitor();
@@ -121,6 +152,9 @@ final class ScreenOutputLaw extends Law
                 $info = json_encode($this->fx->site_health_info()) . json_encode($this->fx->privacy_policy_content());
                 $this->assertFalse(Plugin_Fixture::leaks($this->key, $info), 'E1/E11: the key never appears in Site Health data or privacy text.');
                 $this->assertFalse(Plugin_Fixture::leaks(Fake_Hoolaha::CONSTANT_KEY, $info), 'E1/E11: the wp-config key never appears in Site Health data or privacy text.');
+                foreach ([$this->key, Fake_Hoolaha::CONSTANT_KEY] as $secret) {
+                    $this->assertStringNotContainsString(substr($secret, 0, -4), $info, 'E11: Site Health shows at most the last four characters of a key.');
+                }
                 foreach (Fake_Hoolaha::HOSTILE as $bad) {
                     if (str_contains($bad, '<')) {
                         $this->assertStringNotContainsString($bad, $info, 'E5: hostile markup is not copied into Site Health or privacy text.');
@@ -141,6 +175,9 @@ final class ScreenOutputLaw extends Law
                 $this->assertStringNotContainsString($secret, $html, "E1: the key is never printed on {$where}.");
             }
             $this->assertStringNotContainsString('<?php', $html, "E5: data is never output as code on {$where}.");
+            if ($screen === 'hoolaha-activity') {
+                $this->assertActivityScreen($role, $html, $where);
+            }
             foreach (Fake_Hoolaha::HOSTILE as $bad) {
                 if (str_contains($bad, '<')) {
                     $this->assertStringNotContainsString($bad, $html, "E5/E10: raw markup from data must be escaped on {$where}.");
@@ -161,9 +198,22 @@ final class ScreenOutputLaw extends Law
                 }
             }
             $this->assertAccessible($xp, $where);
+            $this->assertStructure($xp, $where);
             if ($screen === 'hoolaha' && $role === 'administrator' && $html !== '' && ! str_contains($html, 'not allowed')) {
                 $this->assertSettingsPage($html, $xp);
             }
+        }
+    }
+
+    /** The notice comes from a fixed list: a known code shows its own sentence, anything else shows nothing of the query. */
+    private function assertNotice(string $code, string $html): void
+    {
+        $messages = ['checked' => 'Connection checked.', 'disconnected' => 'Disconnected. Nothing is sent to Hoolaha any more.', 'locked' => 'The key is set in wp-config.php. Remove HOOLAHA_API_KEY there to disconnect.'];
+        $shown = preg_match('/<div class="notice notice-info[^"]*"[^>]*><p>(.*?)<\/p>/s', $html, $m) === 1 ? $m[1] : null;
+        if (isset($messages[$code])) {
+            $this->assertSame($messages[$code], $shown, "E5: the notice for ?hoolaha_notice={$code} must be its own sentence.");
+        } else {
+            $this->assertNull($shown, 'E5: an unknown notice code must show no notice.');
         }
     }
 
@@ -178,6 +228,61 @@ final class ScreenOutputLaw extends Law
         }
         foreach ($xp->query('//input[@type="submit" or @type="button"]') as $button) {
             $this->assertTrue($button->getAttribute('value') !== '' || $button->hasAttribute('aria-label'), "D6: every button has a name on {$where}.");
+        }
+    }
+
+    /** C13: administrators read the log, nobody else sees a line of it, and the key is not in what is stored. */
+    private function assertActivityScreen(string $role, string $html, string $where): void
+    {
+        if ($role !== 'administrator') {
+            $this->assertStringNotContainsString('LOGMARK', $html, "C13: only administrators may read the activity log ({$where}).");
+            $this->assertTrue($this->fx->last_died !== null || trim($html) === '' || ! str_contains($html, '<table'), "C13: {$where} gets no log table.");
+            return;
+        }
+        if ($this->log_seeded) {
+            $this->assertStringContainsString('LOGMARK', $html, 'C13: the log screen lists what the log holds.');
+        }
+        $this->assertTrue(str_contains($html, '<table') || str_contains($html, 'Nothing has been imported'), 'C13: the log screen shows a table or an empty state.');
+        $this->assertFalse(str_contains($html, '<table') && str_contains($html, 'Nothing has been imported'), 'C13: the empty state is only for an empty log.');
+        $stored = json_encode($this->fx->wp->get_option('hoolaha_activity_log', []));
+        foreach ([$this->key, Fake_Hoolaha::CONSTANT_KEY] as $secret) {
+            $this->assertStringNotContainsString($secret, (string) $stored, 'C13/E1: the activity log never holds the API key.');
+        }
+    }
+
+    /** D6: headings in order, described-by targets exist, fieldsets have legends, check box groups are fieldsets, tables are named. */
+    private function assertStructure(\DOMXPath $xp, string $where): void
+    {
+        $previous = null;
+        foreach ($xp->query('//h1|//h2|//h3|//h4|//h5|//h6') as $heading) {
+            $level = (int) substr($heading->nodeName, 1);
+            if ($previous === null) {
+                $this->assertTrue($level <= 2, "D6: the first heading on {$where} is an h1 or h2.");
+            } else {
+                $this->assertLessThanOrEqual($previous + 1, $level, "D6: heading levels must not skip on {$where}.");
+            }
+            $previous = $level;
+        }
+        foreach ($xp->query('//*[@aria-describedby]') as $el) {
+            foreach (preg_split('/\s+/', trim($el->getAttribute('aria-describedby'))) ?: [] as $id) {
+                $this->assertSame(1, $xp->query('//*[@id="' . $id . '"]')->length, "D6: aria-describedby points at a missing id ({$id}) on {$where}.");
+            }
+        }
+        foreach ($xp->query('//fieldset') as $set) {
+            $this->assertSame(1, $xp->query('legend', $set)->length, "D6: every fieldset has a legend on {$where}.");
+        }
+        // A row selector in a table (core's list tables do the same) has its own aria-label: it is not one choice among several.
+        foreach ($xp->query('//input[@type="checkbox"][substring(@name, string-length(@name) - 1) = "[]"][not(ancestor::tr and @aria-label)]') as $box) {
+            $this->assertSame(1, $xp->query('ancestor::fieldset', $box)->length, "D6: a group of check boxes ({$box->getAttribute('name')}) sits in a fieldset with a legend on {$where}.");
+        }
+        foreach ($xp->query('//table[not(@role="presentation")]') as $table) {
+            $this->assertTrue($xp->query('caption', $table)->length === 1 || $table->hasAttribute('aria-label'), "D6: every table is named on {$where}.");
+            foreach ($xp->query('thead/tr/th', $table) as $th) {
+                $this->assertSame('col', $th->getAttribute('scope'), "D6: column headers have scope=col on {$where}.");
+            }
+        }
+        foreach ($xp->query('//*[contains(@class,"notice-error")]') as $notice) {
+            $this->assertTrue($notice->hasAttribute('role') || $notice->hasAttribute('aria-live'), "D6: an error notice is announced on {$where}.");
         }
     }
 

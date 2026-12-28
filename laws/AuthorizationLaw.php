@@ -19,10 +19,10 @@ use Lexlegis\Law;
  */
 final class AuthorizationLaw extends Law
 {
-    private const ROLES = ['subscriber', 'contributor', 'author', 'editor', 'administrator', 'visitor'];
+    private const ROLES = ['subscriber', 'contributor', 'copy_editor', 'author', 'editor', 'administrator', 'visitor'];
 
     /** Admin-post actions the plugin may register. Anything else is a state change this law does not exercise. */
-    private const KNOWN_ADMIN_POST = ['admin_post_hoolaha_disconnect', 'admin_post_hoolaha_check_connection', 'admin_post_hoolaha_import_article', 'admin_post_hoolaha_share_retry'];
+    private const KNOWN_ADMIN_POST = ['admin_post_hoolaha_disconnect', 'admin_post_hoolaha_check_connection', 'admin_post_hoolaha_import_article', 'admin_post_hoolaha_bulk_import', 'admin_post_hoolaha_share_retry', 'admin_post_hoolaha_share_approve'];
 
     private Plugin_Fixture $fx;
 
@@ -75,8 +75,10 @@ final class AuthorizationLaw extends Law
     {
         return match ($operation) {
             'settings' => $role === 'administrator',
-            'import' => in_array($role, ['contributor', 'author', 'editor', 'administrator'], true),
-            'post' => in_array($role, ['editor', 'administrator'], true) || ($role === 'author' && $owner === 'author'),
+            'import' => in_array($role, ['contributor', 'copy_editor', 'author', 'editor', 'administrator'], true),
+            'post' => in_array($role, ['copy_editor', 'editor', 'administrator'], true) || ($role === 'author' && $owner === 'author'),
+            // Sharing again or approving needs publish_posts on top of edit_post: a role that edits but cannot publish is refused.
+            'share' => $role !== 'copy_editor' && $this->allowed('post', $role, $owner),
             default => false,
         };
     }
@@ -182,14 +184,39 @@ final class AuthorizationLaw extends Law
                     $this->assertSame($before + 1, $this->state()['imported'], "D2: {$role} can import an article when connected with a valid nonce (edit_posts).");
                 });
             }),
+            $this->action('bulk_import', ['role' => $roles, 'nonce' => $nonces], function (string $role, string $nonce): void {
+                $slug = 'article-' . ++$this->counter;
+                $brand = (string) $this->fx->wp->get_option('hoolaha_brand_id');
+                $this->fx->hoolaha->add_article($this->brand, $slug);
+                $conn = $this->connection();
+                $ready = $this->has_key() && ($conn['articles'] ?? '') === 'ok' && ($conn['state'] ?? 'none') !== 'none' && $brand === $this->brand;
+                $before = $this->state()['imported'];
+                $this->operate('Bulk import', $role, $nonce, $this->allowed('import', $role), $ready, fn () => $this->fx->admin_post('hoolaha_bulk_import', ['slugs' => [$slug]], $nonce), function () use ($before, $role): void {
+                    $this->assertSame($before + 1, $this->state()['imported'], "D2: {$role} can bulk import an article when connected with a valid nonce (edit_posts).");
+                });
+            }),
             $this->action('share_retry', ['role' => $roles, 'owner' => Gen::choice(['administrator', 'author', 'editor']), 'nonce' => $nonces], function (string $role, string $owner, string $nonce): void {
                 $post = $this->posts[$owner];
                 $rev = $this->fx->wp->get_post_meta($post, Data::META_SHARE_REV, true);
                 $result = $this->fx->wp->get_post_meta($post, Data::META_SHARE_RESULT, true);
                 $conn = $this->connection();
                 $ready = is_array($result) && ($result['status'] ?? '') === 'posted' && $this->has_key() && ($conn['share'] ?? 'unknown') !== 'denied' && ($conn['state'] ?? 'none') !== 'none';
-                $this->operate("Share again on a post by {$owner}", $role, $nonce, $this->allowed('post', $role, $owner), $ready, fn () => $this->fx->admin_post('hoolaha_share_retry', ['post_id' => $post], $nonce), function () use ($post, $rev): void {
+                $this->operate("Share again on a post by {$owner}", $role, $nonce, $this->allowed('share', $role, $owner), $ready, fn () => $this->fx->admin_post('hoolaha_share_retry', ['post_id' => $post], $nonce), function () use ($post, $rev): void {
                     $this->assertNotSame($rev, $this->fx->wp->get_post_meta($post, Data::META_SHARE_REV, true), 'D2: an author for their own post, or an editor, can share again with a valid nonce.');
+                });
+            }),
+            $this->action('share_approve', ['role' => $roles, 'owner' => Gen::choice(['administrator', 'author', 'editor']), 'nonce' => $nonces], function (string $role, string $owner, string $nonce): void {
+                // A post published while the site requires approval waits for it; the switch goes back so other actions are not affected.
+                $settings = (array) $this->fx->wp->get_option('hoolaha_share_settings');
+                $this->fx->wp->update_option('hoolaha_share_settings', ['require_approval' => true] + $settings);
+                $post = $this->fx->create_post(['post_author' => $this->fx->user($owner), 'post_status' => 'draft']);
+                $this->fx->publish_post($post);
+                $this->fx->wp->update_option('hoolaha_share_settings', $settings);
+                $result = $this->fx->wp->get_post_meta($post, Data::META_SHARE_RESULT, true);
+                $conn = $this->connection();
+                $ready = is_array($result) && ($result['status'] ?? '') === 'awaiting_approval' && $this->has_key() && ($conn['share'] ?? 'unknown') !== 'denied' && ($conn['state'] ?? 'none') !== 'none';
+                $this->operate("Approve a share on a post by {$owner}", $role, $nonce, $this->allowed('share', $role, $owner), $ready, fn () => $this->fx->admin_post('hoolaha_share_approve', ['post_id' => $post], $nonce, 'hoolaha_share_approve_' . $post), function () use ($post): void {
+                    $this->assertSame('scheduled', ((array) $this->fx->wp->get_post_meta($post, Data::META_SHARE_RESULT, true))['status'] ?? null, 'C10: an author for their own post, or an editor, can approve a waiting share with a valid nonce.');
                 });
             }),
             $this->action('save_share_choices', ['role' => $roles, 'owner' => Gen::choice(['administrator', 'author', 'editor']), 'nonce' => $nonces], function (string $role, string $owner, string $nonce): void {

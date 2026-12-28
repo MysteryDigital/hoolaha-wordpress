@@ -82,7 +82,9 @@ final class OutboundDataLaw extends Law
     {
         return [
             $this->action('connect', [], function (): void {
-                $this->fx->connect($this->key, $this->brand);
+                $sent = $this->observe(fn () => $this->fx->connect($this->key, $this->brand));
+                // Saving a key checks it with Hoolaha at once. No call at all would mean the plugin cannot reach Hoolaha (a wrong base URL), and the HTTPS check below would pass for nothing.
+                $this->assertNotSame([], $sent, 'E8: saving a key must check it with Hoolaha.');
                 $this->quiet_from = null;
                 // Sharing must be on, or the share payload (E7) would never be sent and so never be checked.
                 $this->fx->hoolaha->connect_channel($this->brand, 'linkedin');

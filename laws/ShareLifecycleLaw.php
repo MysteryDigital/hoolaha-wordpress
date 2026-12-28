@@ -10,7 +10,8 @@ use Lexlegis\Law;
 
 /**
  * L07: what happens to a post from draft to published, across edits, status changes, faults and retries.
- * Stories C2, C3, C4, C5, C6, C7, C13 (the result record), E7.
+ * Stories C2, C3, C4, C5, C6, C7, C13 (the result record), E7. The site rules (post types, categories, approval, share
+ * time) have their own model in ShareSelectionLaw; here every post is a plain post with the default settings.
  */
 final class ShareLifecycleLaw extends Law
 {
@@ -42,6 +43,9 @@ final class ShareLifecycleLaw extends Law
     private array $tainted = [];
 
     private bool $disconnected = false;
+
+    /** True while the key lacks the publish scope and the plugin knows it: jobs queued earlier must send nothing. */
+    private bool $no_scope = false;
 
     private int $seen_requests = 0;
 
@@ -84,12 +88,12 @@ final class ShareLifecycleLaw extends Law
 
             $this->action('publish_in_editor', ['post' => Gen::int(0, 99)], function (int $n): void {
                 $id = $this->post_id($n);
-                $this->quiet(fn () => $this->fx->editor_save($id, $this->form($id) + ['post_status' => 'publish']));
+                $this->publishing($id, fn () => $this->fx->editor_save($id, $this->form($id) + ['post_status' => 'publish']));
             })->when($has_posts),
 
             $this->action('publish_via_api', ['post' => Gen::int(0, 99)], function (int $n): void {
                 $id = $this->post_id($n);
-                $this->quiet(fn () => $this->fx->publish_post($id));
+                $this->publishing($id, fn () => $this->fx->publish_post($id));
             })->when($has_posts),
 
             $this->action('edit_published', ['post' => Gen::int(0, 99), 'title' => Gen::int(0, 2)], function (int $n, int $title): void {
@@ -163,6 +167,51 @@ final class ShareLifecycleLaw extends Law
                 $this->disconnected = true;
                 $this->broken = true;
             })->when(fn (): bool => ! $this->disconnected),
+
+            // C4: the key loses the publish scope while a share waits in the queue. Once the plugin has seen it
+            // (connection check), the due job must not call Hoolaha, not even to be refused.
+            $this->action('drop_publish_scope', [], function (): void {
+                $this->fx->hoolaha->set_scopes($this->key, ['articlefactory']);
+                $this->fx->admin_post('hoolaha_check_connection');
+                $this->no_scope = true;
+                $this->broken = true;
+                $calls = $this->publish_route_calls();
+                $before = [];
+                foreach (array_keys($this->posts) as $id) {
+                    $before[$id] = $this->stored($id);
+                }
+                $this->fx->advance_clock(31 * 60);
+                $this->fx->run_due_cron();
+                foreach ($before as $id => $old) {
+                    $now = $this->stored($id);
+                    if ($old === null || $now === null || ! in_array($old['status'], ['scheduled', 'retrying'], true)) {
+                        continue;
+                    }
+                    // Nothing was tried, so no channel outcome may be invented (a "channel gone" claim would be false).
+                    $this->assertSame('failed', $now['status'], "C4: post $id waited for a share and the key lost the publish scope: it must end failed, not " . $now['status'] . '.');
+                    $this->assertSame($old['channels'], $now['channels'], "C4: post $id was not sent, so its channel outcomes must not change.");
+                }
+                $this->assertSame($calls, $this->publish_route_calls(), 'C4: the plugin called the publish routes although it knows the key has no publish scope.');
+            })->when(fn (): bool => ! $this->disconnected && ! $this->no_scope && array_filter(array_keys($this->posts), fn (int $id): bool => in_array($this->stored($id)['status'] ?? '', ['scheduled', 'retrying'], true)) !== []),
+
+            $this->action('restore_publish_scope', [], function (): void {
+                $this->fx->hoolaha->set_scopes($this->key, ['articlefactory', 'publish']);
+                $this->fx->admin_post('hoolaha_check_connection');
+                $this->no_scope = false;
+            })->when(fn (): bool => ! $this->disconnected && $this->no_scope),
+
+            // C2/C5: a duplicate or lost cron event for a post whose share is already settled does nothing.
+            $this->action('stray_job', ['post' => Gen::int(0, 99)], function (int $n): void {
+                $settled = array_values(array_filter(array_keys($this->posts), fn (int $id): bool => in_array($this->stored($id)['status'] ?? '', ['posted', 'failed', 'partial'], true)));
+                $id = $settled[$n % count($settled)];
+                $before = $this->stored($id);
+                $sent = fn (): int => count(array_filter($this->fx->hoolaha->requests_to('POST', '/api/publish/v1/posts'), static fn ($r): bool => str_starts_with((string) $r->header('Idempotency-Key'), $id . ':')));
+                $calls = $sent();
+                $this->fx->request('cron', fn () => $this->fx->wp->wp_schedule_single_event($this->fx->wp->now, \Hoolaha\Data::CRON_SHARE, [$id]));
+                $this->fx->run_due_cron();
+                $this->assertSame($before, $this->stored($id), "C2/C5: a stray share event changed the settled result of post $id.");
+                $this->assertSame($calls, $sent(), "C2/C5: a stray share event for the settled post $id called Hoolaha.");
+            })->when(fn (): bool => array_filter(array_keys($this->posts), fn (int $id): bool => in_array($this->stored($id)['status'] ?? '', ['posted', 'failed', 'partial'], true)) !== []),
 
             $this->action('settle', [], function (): void {
                 $this->settle();
@@ -255,6 +304,11 @@ final class ShareLifecycleLaw extends Law
         $this->assertGreaterThanOrEqual($this->seen_requests, count($this->fx->hoolaha->requests), 'The request log must only grow.');
     }
 
+    private function publish_route_calls(): int
+    {
+        return count(array_filter($this->fx->hoolaha->requests, static fn ($r): bool => str_contains($r->path, '/api/publish/')));
+    }
+
     /** Run an action that is not a cron run and require that it sent no share to Hoolaha (C4). */
     private function quiet(callable $fn): mixed
     {
@@ -262,6 +316,19 @@ final class ShareLifecycleLaw extends Law
         $out = $fn();
         $this->assertCount($before, $this->fx->hoolaha->requests_to('POST', '/api/publish/v1/posts'), 'C4: the share call must never happen in the request that publishes or edits the post, only in cron.');
         return $out;
+    }
+
+    /** C7: publishing a post that can never be shared (password, not a public post type) must not queue a share or leave a record, not even one the job would clear later. */
+    private function publishing(int $id, callable $fn): void
+    {
+        $queued = fn (): int => count(array_filter($this->fx->snapshot()['cron'], static fn (array $e): bool => $e['args'] === [$id]));
+        $was_public = $this->fx->wp->get_post_status($id) === 'publish';
+        [$result, $jobs] = [$this->stored($id), $queued()];
+        $this->quiet($fn);
+        if (! $was_public && $this->fx->wp->get_post_status($id) === 'publish' && ! $this->live($id)) {
+            $this->assertSame($result, $this->stored($id), "C7: post $id cannot be shared, yet publishing it left a share record.");
+            $this->assertSame($jobs, $queued(), "C7: post $id cannot be shared, yet publishing it queued a share job.");
+        }
     }
 
     /** C6: saving a post that is already public is not a first publication, so it must queue no share. */
@@ -282,7 +349,7 @@ final class ShareLifecycleLaw extends Law
         // What was allowed to leave the site at this moment.
         $allowed = [];
         foreach (array_keys($this->posts) as $id) {
-            if (! $this->disconnected && $this->live($id) && $this->posts[$id]['enabled']) {
+            if (! $this->disconnected && ! $this->no_scope && $this->live($id) && $this->posts[$id]['enabled']) {
                 $allowed[$id] = true;
                 if ($fault !== 'none') {
                     $this->tainted[$id] = true;
@@ -290,6 +357,7 @@ final class ShareLifecycleLaw extends Law
             }
         }
         $before = count($hoolaha->posts);
+        $calls = $this->publish_route_calls();
         $expected = [];
         foreach (array_keys($allowed) as $id) {
             $expected[$id] = $this->expected_text($id);
@@ -318,6 +386,9 @@ final class ShareLifecycleLaw extends Law
             }
         }
 
+        if ($this->no_scope) {
+                        $this->assertSame($calls, $this->publish_route_calls(), 'C4: the plugin called the publish routes although it knows the key has no publish scope.');
+        }
         $new = array_slice(array_values($hoolaha->posts), $before);
         foreach ($new as $created) {
             [$id] = array_map('intval', explode(':', (string) $created['key']));
