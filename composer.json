@@ -19,9 +19,6 @@
 	"autoload-dev": {
 		"psr-4": { "Hoolaha\\Tests\\": "tests/" }
 	},
-	"autoload": {
-		"classmap": [ "src/" ]
-	},
 	"config": {
 		"optimize-autoloader": true,
 		"allow-plugins": {
