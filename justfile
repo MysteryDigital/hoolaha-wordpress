@@ -1,0 +1,35 @@
+# Run PHP tooling in Docker. Bare `just` lists the targets.
+image := "hoolaha-dev"
+# Run as the host user so files in vendor/ are not owned by root.
+run := "docker run --rm -u $(id -u):$(id -g) -e COMPOSER_HOME=/tmp/composer -v $PWD:/app " + image
+
+[private]
+default:
+    @just --list
+
+# Build the dev image
+build:
+    docker build -t {{image}} .
+
+# Install Composer dependencies
+install: build
+    {{run}} composer install --no-interaction
+
+# Update one package, or all if none is given
+update *packages: build
+    {{run}} composer update {{packages}}
+
+# Run PHPCS (WordPress coding standards)
+lint: build
+    {{run}} composer lint
+
+# Run PHPStan (level 8)
+analyse: build
+    {{run}} composer analyse
+
+# Run lint and analyse
+check: lint analyse
+
+# Open a shell in the container
+shell: build
+    docker run --rm -it -u $(id -u):$(id -g) -v $PWD:/app {{image}} bash
