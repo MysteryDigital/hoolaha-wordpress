@@ -25,3 +25,11 @@ jobs:
       - run: composer analyse
       - run: composer test
       - run: composer laws
+
+  # The plugin in real WordPress: WordPress, MariaDB and WP-CLI in Docker (see tests/wp).
+  wp-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/wp/run.sh
