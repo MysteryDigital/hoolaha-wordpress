@@ -20,6 +20,10 @@ $hoolaha_law_constants = [
     'HOOLAHA_API_KEY' => 'hk_const_0001',
     'HOOLAHA_API_BASE_URL' => 'http://staging.hoolaha.example/api',
     'WP_UNINSTALL_PLUGIN' => 'hoolaha/hoolaha.php',
+    'DISABLE_WP_CRON' => true,
+    'WP_HTTP_BLOCK_EXTERNAL' => true,
+    // A host list that does not name the Hoolaha host: with the block on, the plugin cannot reach it.
+    'WP_ACCESSIBLE_HOSTS' => 'api.wordpress.org',
 ];
 foreach ($hoolaha_law_constants as $hoolaha_name => $hoolaha_value) {
     if (! defined($hoolaha_name)) {

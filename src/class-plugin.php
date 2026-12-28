@@ -30,7 +30,8 @@ class Plugin {
 			( new Admin\Notices( $status ) )->register();
 			( new Admin\Site_Health( $credentials, $status ) )->register();
 			( new Admin\Privacy_Policy() )->register();
-			( new Activity\Log_Screen() )->register();
+			$diagnostics = new Activity\Diagnostics( $credentials, $status );
+			( new Activity\Log_Screen( $diagnostics, new Activity\Bug_Report( $credentials, $status, $diagnostics ) ) )->register();
 			// A key set by the HOOLAHA_API_KEY constant has no cached state until the first probe.
 			add_action(
 				'admin_init',

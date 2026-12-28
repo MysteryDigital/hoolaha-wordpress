@@ -110,6 +110,9 @@ final class ShareOnPublishTest extends ShareTestCase {
 		$this->subject()->on_transition( 'publish', 'draft', $this->post() );
 		$this->assertSame( array(), $this->scheduled );
 		$this->assertSame( Share_Result::AWAITING_APPROVAL, Share_Result::get( 7 )['status'] ?? null );
+		$entry = $this->options[ Data::OPTION_ACTIVITY_LOG ][0];
+		$this->assertSame( array( 'warning', 'approval_waiting' ), array( $entry['level'], $entry['code'] ) );
+		$this->assertStringContainsString( 'Open the post and press Approve and share.', $entry['message'] );
 	}
 
 	public function test_a_post_that_waits_is_not_queued_again_on_republish(): void {

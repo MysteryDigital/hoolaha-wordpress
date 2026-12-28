@@ -180,7 +180,7 @@ final class StoredDataLaw extends Law
                 $this->assertLessThanOrEqual(200, count($entries), 'C13: the activity log keeps at most 200 lines.');
                 $this->assertStringStartsWith('Flood 230 ', (string) end($entries)['message'], 'C13: when the log is full the newest line stays and the oldest go.');
                 foreach ($entries as $entry) {
-                    $this->assertLessThanOrEqual(300, mb_strlen((string) $entry['message']), 'C13: a log line holds at most 300 characters.');
+                    $this->assertLessThanOrEqual(400, mb_strlen((string) $entry['message']), 'C13: a log line holds at most 400 characters.');
                 }
             })->when($live),
             $this->action('visitor', ['site' => $site, 'n' => Gen::int(1, 200), 'with_post' => Gen::bool()], function (int $site, int $n, bool $with_post): void {

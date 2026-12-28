@@ -79,6 +79,12 @@ final class Fake_Http
             return new \WP_Error('http_request_failed', 'A valid URL was not provided.');
         }
 
+        // WP_HTTP_BLOCK_EXTERNAL: core refuses every host that is not the site itself or in WP_ACCESSIBLE_HOSTS.
+        if (($this->wp->constants['WP_HTTP_BLOCK_EXTERNAL'] ?? false) && ! in_array($parts['host'], array_filter([parse_url($this->wp->blog->url, PHP_URL_HOST), ...explode(',', ($this->wp->constants['WP_ACCESSIBLE_HOSTS'] ?? false) ? 'api.wordpress.org' : '')]), true)) {
+            $this->record($args, $url, false, error: 'http_request_failed', outcome: 'blocked');
+            return new \WP_Error('http_request_failed', 'User has blocked requests through HTTP.');
+        }
+
         $redirects = 0;
         $redirected = false;
         while (true) {

@@ -176,7 +176,7 @@ final class AutoImportTest extends TestCase {
 	public function test_a_hoolaha_error_stops_the_run_and_is_logged_without_detail(): void {
 		$this->auto( array( 'auto_import' => true ), Connection_Status::CONNECTED, self::BRAND, array( 'a' ), array(), Api_Exception::from_response( 429 ) )->run();
 		$this->assertSame( array(), $this->imports );
-		$this->assertSame( array( 'Automatic import stopped: rate_limited.' ), $this->logged );
+		$this->assertSame( array( 'Automatic import stopped: Hoolaha asked this site to slow down. Wait a few minutes and try again. Nothing else is needed.' ), $this->logged );
 	}
 
 	public function test_schedules_hourly_when_wanted_and_unschedules_otherwise(): void {

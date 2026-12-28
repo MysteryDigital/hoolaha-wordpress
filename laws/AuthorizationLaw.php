@@ -22,7 +22,7 @@ final class AuthorizationLaw extends Law
     private const ROLES = ['subscriber', 'contributor', 'copy_editor', 'author', 'editor', 'administrator', 'visitor'];
 
     /** Admin-post actions the plugin may register. Anything else is a state change this law does not exercise. */
-    private const KNOWN_ADMIN_POST = ['admin_post_hoolaha_disconnect', 'admin_post_hoolaha_check_connection', 'admin_post_hoolaha_import_article', 'admin_post_hoolaha_bulk_import', 'admin_post_hoolaha_share_retry', 'admin_post_hoolaha_share_approve'];
+    private const KNOWN_ADMIN_POST = ['admin_post_hoolaha_disconnect', 'admin_post_hoolaha_check_connection', 'admin_post_hoolaha_import_article', 'admin_post_hoolaha_bulk_import', 'admin_post_hoolaha_share_retry', 'admin_post_hoolaha_share_approve', 'admin_post_hoolaha_clear_log'];
 
     private Plugin_Fixture $fx;
 
@@ -171,6 +171,13 @@ final class AuthorizationLaw extends Law
                     if ($keyed) {
                         $this->assertGreaterThan($requests, count($this->fx->hoolaha->requests), 'E2: an administrator with a valid nonce can check the connection (it asks Hoolaha).');
                     }
+                });
+            }),
+            // F7: clearing the log needs manage_options and a nonce, and removes nothing but the log.
+            $this->action('clear_log', ['role' => $roles, 'nonce' => $nonces], function (string $role, string $nonce): void {
+                $this->fx->request('admin', fn () => \Hoolaha\Activity\Log::add('share', 'A line to clear.'), 1);
+                $this->operate('Clear log', $role, $nonce, $this->allowed('settings', $role), true, fn () => $this->fx->admin_post('hoolaha_clear_log', [], $nonce), function (): void {
+                    $this->assertNull($this->fx->snapshot()['options']['hoolaha_activity_log'] ?? null, 'F7: an administrator with a valid nonce can clear the log.');
                 });
             }),
             $this->action('import', ['role' => $roles, 'nonce' => $nonces], function (string $role, string $nonce): void {

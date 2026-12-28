@@ -58,7 +58,7 @@ final class ShareApprovalTest extends ShareTestCase {
 		$this->assertSame( Share_Result::SCHEDULED, Share_Result::get( 7 )['status'] );
 		$this->assertCount( 1, $this->scheduled );
 		$this->assertSame( array( 7 ), $this->scheduled[0][2] );
-		$this->assertSame( 'Share of post 7 approved', $this->options[ Data::OPTION_ACTIVITY_LOG ][0]['message'] );
+		$this->assertSame( 'Sharing "Hello & welcome" was approved and will be sent shortly.', $this->options[ Data::OPTION_ACTIVITY_LOG ][0]['message'] );
 	}
 
 	public function test_approval_honours_the_chosen_share_time(): void {

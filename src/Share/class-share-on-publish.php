@@ -7,6 +7,7 @@
 
 namespace Hoolaha\Share;
 
+use Hoolaha\Activity\Explain;
 use Hoolaha\Activity\Log;
 use Hoolaha\Connection\Connection_Status;
 
@@ -60,7 +61,7 @@ class Share_On_Publish {
 		if ( Share_Settings::requires_approval() ) {
 			// No job and no request until someone approves (C10).
 			Share_Result::put( $post->ID, Share_Result::AWAITING_APPROVAL );
-			Log::add( Log::TYPE_SHARE, sprintf( /* translators: %d: WordPress post ID. */ __( 'Share of post %d waits for approval', 'hoolaha' ), $post->ID ) );
+			Log::problem( Log::TYPE_SHARE, sprintf( /* translators: %s: post title. */ __( 'Sharing "%s" is on hold', 'hoolaha' ), Explain::clip( get_the_title( $post->ID ) ) ), 'approval_waiting' );
 			return;
 		}
 		// The meta box saves after this hook, so the job reads the channels (post choice or defaults) and clears the placeholder when there are none.

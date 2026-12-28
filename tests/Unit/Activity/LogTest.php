@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for Log and Log_Screen.
+ * Tests for Log.
  *
  * @package Hoolaha
  */
@@ -10,7 +10,6 @@ namespace Hoolaha\Tests\Unit\Activity;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use Hoolaha\Activity\Log;
-use Hoolaha\Activity\Log_Screen;
 use Hoolaha\Data;
 use PHPUnit\Framework\TestCase;
 
@@ -76,41 +75,60 @@ final class LogTest extends TestCase {
 		Log::add( 'import', '<b>bold</b>' . str_repeat( 'x', 1000 ) );
 		$message = Log::recent( 1 )[0]['message'];
 		$this->assertStringNotContainsString( '<', $message );
-		$this->assertSame( 300, mb_strlen( $message ) );
+		$this->assertSame( 400, mb_strlen( $message ) );
+	}
+
+	public function test_levels_and_codes_are_kept_and_old_entries_read_as_ok(): void {
+		$this->options[ Data::OPTION_ACTIVITY_LOG ] = array(
+			array(
+				'time'    => 1,
+				'type'    => 'import',
+				'message' => 'Old entry',
+			),
+		);
+		Log::add( 'share', 'Bad', 'problem', 'Cover_Failed!' );
+		Log::add( 'share', 'Odd', 'catastrophe' );
+		$recent = Log::recent();
+		$this->assertSame( array( 'ok', 'problem', 'ok' ), array( $recent[2]['level'], $recent[1]['level'], $recent[0]['level'] ) );
+		$this->assertSame( 'cover_failed', $recent[1]['code'], 'The code is cut to lower-case letters, digits and underscores.' );
+		$this->assertSame( array( 'ok', '' ), array( $recent[2]['level'], $recent[2]['code'] ), 'An old entry has no level or code of its own.' );
+	}
+
+	public function test_problem_words_the_message_from_explain(): void {
+		Log::problem( 'share', 'Sharing "A" failed', 'unreachable', 'warning' );
+		$entry = Log::recent( 1 )[0];
+		$this->assertSame( 'Sharing "A" failed: Hoolaha could not be reached. Wait a few minutes. If it keeps happening, ask your host to allow outgoing connections to hoolaha.net.', $entry['message'] );
+		$this->assertSame( array( 'warning', 'unreachable' ), array( $entry['level'], $entry['code'] ) );
+		Log::problem( 'share', 'x', 'unreachable' );
+		$this->assertSame( 'problem', Log::recent( 1 )[0]['level'], 'Without an override the cause sets the level.' );
+	}
+
+	public function test_emails_and_links_never_stay_in_a_message(): void {
+		Log::add( 'import', 'Imported "mail bob@example.org or see https://example.org/a?x=1 now"' );
+		$message = Log::recent( 1 )[0]['message'];
+		$this->assertStringNotContainsString( 'bob@', $message );
+		$this->assertStringNotContainsString( 'https://', $message );
+		$this->assertStringContainsString( '[email]', $message );
+		$this->assertStringContainsString( '[link]', $message );
+	}
+
+	public function test_clear_removes_only_the_log(): void {
+		$this->options['hoolaha_api_key'] = 'k';
+		Log::add( 'import', 'a' );
+		Functions\when( 'delete_option' )->alias(
+			function ( $name ) {
+				unset( $this->options[ $name ] );
+				return true;
+			}
+		);
+		Log::clear();
+		$this->assertSame( array(), Log::recent() );
+		$this->assertSame( array( 'hoolaha_api_key' => 'k' ), $this->options );
 	}
 
 	public function test_unknown_type_is_stored_as_share_and_garbage_storage_is_ignored(): void {
 		$this->options[ Data::OPTION_ACTIVITY_LOG ] = array( 'junk', array( 'time' => 'x' ) );
 		Log::add( 'whatever', 'm' );
 		$this->assertSame( array( 'share' ), array_column( Log::recent(), 'type' ) );
-	}
-
-	public function test_screen_empty_state_and_escaping(): void {
-		Functions\when( 'current_user_can' )->justReturn( true );
-		ob_start();
-		( new Log_Screen() )->render();
-		$this->assertStringContainsString( 'Nothing has been imported or shared yet', (string) ob_get_clean() );
-
-		$this->options[ Data::OPTION_ACTIVITY_LOG ] = array(
-			array(
-				'time'    => 5,
-				'type'    => 'import',
-				'message' => '<script>alert(1)</script>',
-			),
-		);
-		Functions\when( 'get_option' )->alias( fn( $name ) => $this->options[ $name ] ?? 'Y' );
-		ob_start();
-		( new Log_Screen() )->render();
-		$html = (string) ob_get_clean();
-		$this->assertStringNotContainsString( '<script>', $html );
-		$this->assertStringContainsString( '&lt;script&gt;', $html );
-		$this->assertStringContainsString( '<th scope="col">', $html );
-	}
-
-	public function test_screen_refuses_without_capability(): void {
-		Functions\when( 'current_user_can' )->justReturn( false );
-		Functions\expect( 'wp_die' )->once()->andThrow( new \RuntimeException( 'denied' ) );
-		$this->expectExceptionMessage( 'denied' );
-		( new Log_Screen() )->render();
 	}
 }

@@ -402,7 +402,8 @@ final class ShareJobTest extends ShareTestCase {
 		$log = $this->options[ Data::OPTION_ACTIVITY_LOG ];
 		$this->assertCount( 1, $log );
 		$this->assertSame( 'share', $log[0]['type'] );
-		$this->assertSame( 'Share of post 7: Shared', $log[0]['message'] );
+		$this->assertSame( 'Shared "Hello & welcome" to LinkedIn.', $log[0]['message'] );
+		$this->assertSame( array( 'ok', '' ), array( $log[0]['level'], $log[0]['code'] ) );
 	}
 
 	public function test_a_queued_retry_does_not_send_after_sharing_was_switched_off(): void {
@@ -424,5 +425,37 @@ final class ShareJobTest extends ShareTestCase {
 		$job->run( 7 );
 		$this->assertSame( array(), $api->calls );
 		$this->assertSame( Share_Result::FAILED, Share_Result::get( 7 )['status'] );
+	}
+	public function test_a_disconnected_channel_is_logged_as_a_plain_problem_sentence(): void {
+		[ $job ] = $this->arrange( array( self::OK ), true, array() );
+		$job->run( 7 );
+		$entry = $this->options[ Data::OPTION_ACTIVITY_LOG ][0];
+		$this->assertSame( 'Sharing "Hello & welcome" to LinkedIn, Bluesky failed: the channel was disconnected in Hoolaha. Reconnect it at hoolaha.net, then press Retry.', $entry['message'] );
+		$this->assertSame( array( 'problem', 'channel_no_longer_connected' ), array( $entry['level'], $entry['code'] ) );
+	}
+
+	public function test_a_retryable_failure_is_a_warning_and_a_used_up_limit_has_its_own_code(): void {
+		[ $job ] = $this->arrange( array( Api_Exception::from_response( 503 ) ) );
+		$job->run( 7 );
+		$entry = $this->options[ Data::OPTION_ACTIVITY_LOG ][0];
+		$this->assertSame( array( 'warning', 'unreachable' ), array( $entry['level'], $entry['code'] ) );
+
+		$this->options = array();
+		[ $job ]       = $this->arrange( array( Api_Exception::from_response( 429, 'publish_quota_exceeded' ) ) );
+		$job->run( 7 );
+		$this->assertSame( 'share_cap_reached', $this->options[ Data::OPTION_ACTIVITY_LOG ][0]['code'] );
+	}
+
+	public function test_a_422_for_a_missing_channel_reads_as_a_disconnected_channel(): void {
+		[ $job ] = $this->arrange( array( Api_Exception::from_response( 422, 'channel_not_connected' ) ) );
+		$job->run( 7 );
+		$this->assertSame( 'channel_no_longer_connected', $this->options[ Data::OPTION_ACTIVITY_LOG ][0]['code'] );
+	}
+
+	public function test_a_sharing_site_without_a_brand_logs_the_missing_brand(): void {
+		[ $job ]                                = $this->arrange( array( self::OK ) );
+		$this->options[ Data::OPTION_BRAND_ID ] = '';
+		$job->run( 7 );
+		$this->assertSame( 'brand_missing', $this->options[ Data::OPTION_ACTIVITY_LOG ][0]['code'] );
 	}
 }

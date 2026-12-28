@@ -7,6 +7,7 @@
 
 namespace Hoolaha\Share;
 
+use Hoolaha\Activity\Explain;
 use Hoolaha\Activity\Log;
 use Hoolaha\Connection\Connection_Status;
 
@@ -63,7 +64,7 @@ class Share_Approval {
 		}
 		Share_Result::put( $post_id, Share_Result::SCHEDULED );
 		Share_Job::schedule( $post_id, 0 );
-		Log::add( Log::TYPE_SHARE, sprintf( /* translators: %d: WordPress post ID. */ __( 'Share of post %d approved', 'hoolaha' ), $post_id ) );
+		Log::add( Log::TYPE_SHARE, sprintf( /* translators: %s: post title. */ __( 'Sharing "%s" was approved and will be sent shortly.', 'hoolaha' ), Explain::clip( get_the_title( $post_id ) ) ) );
 		return true;
 	}
 }

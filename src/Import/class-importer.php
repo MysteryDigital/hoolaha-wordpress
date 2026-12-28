@@ -8,6 +8,7 @@
 namespace Hoolaha\Import;
 
 use Hoolaha\Api\Api_Exception;
+use Hoolaha\Activity\Explain;
 use Hoolaha\Activity\Log;
 use Hoolaha\Api\Articles_Api;
 use Hoolaha\Data;
@@ -160,7 +161,7 @@ class Importer {
 		try {
 			$article = $this->articles->get_article( $brand_id, $slug );
 		} catch ( Api_Exception $e ) {
-			Log::add( Log::TYPE_IMPORT, sprintf( /* translators: %s: article slug. */ __( 'Import of "%s" failed: Hoolaha could not deliver the article.', 'hoolaha' ), $slug ) );
+			Log::problem( Log::TYPE_IMPORT, sprintf( /* translators: %s: article slug. */ __( 'Importing the article "%s" failed', 'hoolaha' ), Explain::clip( $slug ) ), $e->reason() );
 			return new \WP_Error( 'hoolaha_api_' . $e->reason(), $e->user_message() );
 		}
 		// A copy is only for a newer article: the flag comes from the browser.
@@ -215,7 +216,7 @@ class Importer {
 
 		$post_id = wp_insert_post( wp_slash( $args ), true );
 		if ( is_wp_error( $post_id ) ) {
-			Log::add( Log::TYPE_IMPORT, sprintf( /* translators: %s: article slug. */ __( 'Import of "%s" failed: WordPress could not save the post.', 'hoolaha' ), $slug ) );
+			Log::problem( Log::TYPE_IMPORT, sprintf( /* translators: %s: article title. */ __( 'Importing "%s" failed', 'hoolaha' ), Explain::clip( $title ) ), 'save_failed' );
 			return $post_id;
 		}
 
@@ -246,11 +247,12 @@ class Importer {
 			}
 		}
 
-		Log::add( Log::TYPE_IMPORT, sprintf( /* translators: 1: article title, 2: post status. */ __( 'Imported "%1$s" as %2$s.', 'hoolaha' ), $title, $status ) );
-
-		// A cover that fails to download never blocks the import.
-		if ( ! empty( $article['cover_image_url'] ) ) {
-			$this->sideload->sideload_cover( $article['cover_image_url'], $post_id, $title );
+		// A cover that fails to download never blocks the import, and the one log line says so.
+		$cover = ! empty( $article['cover_image_url'] ) ? $this->sideload->sideload_cover( $article['cover_image_url'], $post_id, $title ) : 0;
+		if ( is_wp_error( $cover ) ) {
+			Log::problem( Log::TYPE_IMPORT, sprintf( /* translators: 1: article title, 2: post status. */ __( 'Imported "%1$s" as %2$s', 'hoolaha' ), Explain::clip( $title ), $status ), 'cover_failed' );
+		} else {
+			Log::add( Log::TYPE_IMPORT, sprintf( /* translators: 1: article title, 2: post status. */ __( 'Imported "%1$s" as %2$s.', 'hoolaha' ), Explain::clip( $title ), $status ) );
 		}
 
 		return $post_id;

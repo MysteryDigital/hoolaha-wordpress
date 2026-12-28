@@ -53,7 +53,7 @@ final class Fake_Wp
      *
      * @var array<string, bool>
      */
-    public array $constants = ['HOOLAHA_API_KEY' => false, 'HOOLAHA_API_BASE_URL' => false, 'WP_DEBUG_LOG' => true, 'DOING_AUTOSAVE' => false, 'WP_UNINSTALL_PLUGIN' => false];
+    public array $constants = ['HOOLAHA_API_KEY' => false, 'HOOLAHA_API_BASE_URL' => false, 'WP_DEBUG_LOG' => true, 'DOING_AUTOSAVE' => false, 'WP_UNINSTALL_PLUGIN' => false, 'DISABLE_WP_CRON' => false, 'WP_HTTP_BLOCK_EXTERNAL' => false, 'WP_ACCESSIBLE_HOSTS' => true];
 
     /** @var list<string> lines the plugin wrote with error_log() */
     public array $log = [];

@@ -144,6 +144,12 @@ namespace Hoolaha\Share {
 }
 
 namespace Hoolaha\Activity {
+    if (! function_exists(__NAMESPACE__ . '\\defined')) {
+        function defined(string $name): bool
+        {
+            return \Laws\Support\Plugin_Env::defined($name);
+        }
+    }
     // The log stamps entries with the fake clock.
     if (! function_exists(__NAMESPACE__ . '\\time')) {
         function time(): int

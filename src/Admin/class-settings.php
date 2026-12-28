@@ -7,6 +7,8 @@
 
 namespace Hoolaha\Admin;
 
+use Hoolaha\Activity\Diagnostics;
+use Hoolaha\Activity\Log_Screen;
 use Hoolaha\Api\Api_Exception;
 use Hoolaha\Api\Articles_Api;
 use Hoolaha\Connection\Connection_Status;
@@ -278,6 +280,7 @@ class Settings {
 		$this->render_notice();
 		if ( $this->credentials->has_key() ) {
 			$this->render_status();
+			$this->render_health_line();
 		} else {
 			( new Welcome_Screen() )->render();
 		}
@@ -332,6 +335,17 @@ class Settings {
 		if ( ! $this->credentials->is_locked() ) {
 			$this->action_form( 'hoolaha_disconnect', __( 'Disconnect', 'hoolaha' ), true );
 		}
+	}
+
+	/** One line with the number of findings and a link to the full panel. */
+	private function render_health_line(): void {
+		$count = count( ( new Diagnostics( $this->credentials, $this->status ) )->findings() );
+		$text  = __( 'Hoolaha health: everything looks fine.', 'hoolaha' );
+		if ( $count > 0 ) {
+			/* translators: %d: number of findings. */
+			$text = sprintf( _n( 'Hoolaha health: %d thing needs your attention.', 'Hoolaha health: %d things need your attention.', $count, 'hoolaha' ), $count );
+		}
+		echo '<p role="status">' . esc_html( $text ) . ' <a href="' . esc_url( Log_Screen::url() ) . '">' . esc_html__( 'See details and the log', 'hoolaha' ) . '</a></p>';
 	}
 
 	/**

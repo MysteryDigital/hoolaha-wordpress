@@ -58,6 +58,7 @@ protected function afterRun(): void
 | `snapshot($blog_id = null)` | Plugin data by the names in `Hoolaha\Data`: options, post meta, cron events |
 | `unlisted_data($blog_id = null)` | Options (transients and locks too), meta keys and cron hooks that start with `hoolaha` and are not in `Data` |
 | `uninstall()` | Runs `uninstall.php` on the main site as administrator |
+| `define_constant($name, $on)` | `DISABLE_WP_CRON`, `WP_HTTP_BLOCK_EXTERNAL` (with `WP_ACCESSIBLE_HOSTS` set to a list that lacks Hoolaha: the fake HTTP layer then blocks every host but the site's own) |
 | `define_key_constant($on)`, `define_base_url_constant($on)`, `debug_log($on)` | wp-config constants. The key constant's value is `Fake_Hoolaha::CONSTANT_KEY`, already issued upstream |
 | `site_health_info()`, `privacy_policy_content()` | The `debug_information` filter and what `wp_add_privacy_policy_content()` recorded |
 | `on_site($blog_id, $fn)` | Run code with another site current (multisite) |
@@ -66,6 +67,8 @@ protected function afterRun(): void
 | `capture($fn)` | Run code, return a `Request_Result` (output, redirect, die) |
 
 `Request_Result`: `output`, `redirect`, `redirect_status`, `died` (the exception, with `response`), `completed()`, `refused()`, `status()`.
+
+`Laws\Support\Health_Page` reads Tools > Hoolaha activity back from its HTML: `cards()` (health findings), `rows()` (log table), `report()` (the bug report text), `says_healthy()`. `DiagnosticsLaw` and `BugReportLaw` use it.
 
 ### Fake_Wp (`$fx->wp`)
 
