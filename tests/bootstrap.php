@@ -7,4 +7,9 @@
 
 define( 'ABSPATH', __DIR__ . '/' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- WordPress core constant, faked for unit tests.
 
+// WordPress constants the code uses.
+define( 'MINUTE_IN_SECONDS', 60 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
+define( 'MB_IN_BYTES', 1048576 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
+
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
+require_once dirname( __DIR__ ) . '/src/autoload.php';
