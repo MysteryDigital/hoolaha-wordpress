@@ -51,7 +51,7 @@ The plugin only enables the two features above. It does **not** configure Hoolah
 | A3 | P1 | As an admin, I see the connection status (connected, invalid key, Hoolaha unreachable). |
 | A4 | P1 | As an admin, I can disconnect, and I can supply the key through `wp-config.php` instead. |
 | A5 | P1 | As an admin whose key was revoked, I get a clear notice with a reconnect action, and nothing else on my site breaks. |
-| A6 | P1 | As an admin, I choose which Hoolaha brand's articles this site imports. This is a setting in the plugin and changes nothing in Hoolaha. |
+| A6 | P1 | As an admin, I paste the ID of the Hoolaha brand whose articles this site imports, and the plugin checks it right away. The screen links to where the ID is shown in Hoolaha. This is a setting in the plugin and changes nothing in Hoolaha. |
 | A7 | P2 | As an admin who uninstalls, I am told what is removed. My content stays. |
 
 ### B. Article factory to WordPress
@@ -145,9 +145,15 @@ Data the plugin handles: the Hoolaha API key (a secret), article content coming 
 - Plan and usage screens, or upgrade prompts, in WordPress.
 - Other CMSs, and any front-end output beyond the optional disclosure.
 
-## Open questions
+## Resolved questions and remaining dependencies
 
 1. **Decided: add a new key scope in Hoolaha.** The plugin publishes social posts through a new purpose-scoped key (working name `publish`, following ADR-0012) with routes to create and publish a post and to list connected channels. This is Hoolaha work and section C depends on it. It must be specified in Hoolaha first (an ADR amendment and spec), and its route shapes then replace the assumptions in section C. Ship section B first. Open points for that spec: idempotency key per WordPress post (so a retry never double-posts), the result and status route (C5), whether the key can only create posts for channels the tenant already connected, and the Free-tier 20 posts a day cap and X exclusion surfacing as clear errors.
-2. **Can an `articlefactory`-scoped key list brands?** A6 needs the brand list or a brand ID. If it cannot, the user pastes a brand ID.
-3. **Which scopes does one key need?** Import needs `articlefactory`. Sharing needs whatever question 1 produces, plus reading connected channels. One key with two scopes, or two keys?
-4. **Cover images.** Hoolaha hotlinks Pexels covers. Check that downloading one into the WordPress media library fits Pexels' licence and attribution terms before B3 ships.
+2. **Decided: the user pastes a brand ID.** An `articlefactory`-scoped key cannot list brands. Brand listing sits behind session-only routes, and the article factory routes all take a brand ID in the path. So A6 is a text field for the brand ID. The plugin checks it by fetching `index.json` and shows the brand's articles or a clear error. Hoolaha's article factory Integration tab already shows URLs that contain the ID, so the settings screen links there and says where to find it. No Hoolaha change is needed.
+3. **Decided: one key field, two scopes.** Hoolaha stores a key's scopes as a list and the key form accepts several, so one key can hold both `articlefactory` and `publish`. The plugin has one key field. It does not read the key's scopes. It tries each feature and treats a scope-denied response (403) as "this key is not allowed to do that", then shows which features are on and which scope to add. A user who only wants article import can issue a key with just `articlefactory`.
+4. **Decided: download covers into the media library, with a known residual risk.** Pexels' licence says photos "can be downloaded and used for free", names websites and blogs as allowed uses, and says attribution is not required. Hoolaha makes the Pexels API calls, not the plugin, so the API rule about a prominent Pexels link is Hoolaha's to meet. The plugin only fetches a cover URL from Hoolaha. Hoolaha's index exposes no photographer or credit field, so the plugin cannot add a credit. Generated covers are Hoolaha's own images. Residual risk: Pexels' API terms page (`/api-terms/`) returned 404 when read, so its rules on storing images are unconfirmed. If Pexels objects, the fallback is to hotlink the cover URL and set it as the featured image by URL, with no stored copy.
+
+## Remaining dependencies (not questions)
+
+- **Hoolaha PR #86** (the `publish` scope and `/api/publish/v1` routes) must merge and deploy before section C can be built or tested against the real service. Section B has no such dependency.
+- **No post permalink from the publish API.** Story C5 shows a link only when Hoolaha returns one. Until a Hoolaha change stores a URL, C5 shows status per channel and the platform post ID.
+- **No scheduling in the publish API.** Sharing happens when the WordPress post goes live, called from a background task.
