@@ -128,6 +128,14 @@ eq 'Hoolaha saw the key as a bearer token' yes "$(fake 'echo $f->requests[0]->he
 get "$ADMIN" '/wp-admin/options-general.php?page=hoolaha&settings-updated=true'
 lacks 'the page never prints the key back' "$BODY" "$KEY"
 has 'the page says Connected' "$BODY" 'Connected'
+has 'the connection state is a pill with a word' "$BODY" 'hoolaha-pill hoolaha-pill--ok"><strong>Connected'
+has 'the settings page loads the admin stylesheet' "$BODY" 'plugins/hoolaha-wordpress/assets/admin.css'
+SETTINGS_BODY=$BODY
+get "$ADMIN" '/wp-admin/index.php'
+lacks 'other admin screens do not load it' "$BODY" 'hoolaha-wordpress/assets/admin.css'
+get "$ADMIN" '/wp-admin/edit.php?page=hoolaha-articles'
+has 'the articles screen loads it, and scrolls its table in a region' "$BODY" 'hoolaha-table" role="region"'
+BODY=$SETTINGS_BODY
 has 'the page offers the stored-key placeholder' "$BODY" 'Saved. Leave blank to keep.'
 has 'the share section lists the connected channels' "$BODY" 'name="hoolaha_share_settings[platforms][]" value="linkedin"'
 eq 'deactivate and activate keep the key' "$KEY" "$(wp plugin deactivate hoolaha-wordpress >/dev/null; wp plugin activate hoolaha-wordpress >/dev/null; wp option get hoolaha_api_key)"
