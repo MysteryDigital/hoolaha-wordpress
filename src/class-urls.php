@@ -54,8 +54,13 @@ final class Urls {
 		return self::WEB_BASE . '/connections';
 	}
 
+	/** The Brands page. Opening a brand there puts its ID in the address (/brands/<id>/...) (A6). */
+	public static function brands(): string {
+		return self::WEB_BASE . '/brands';
+	}
+
 	/**
-	 * Article factory page for a brand; its Integration tab shows the brand ID (A6).
+	 * Article factory page for a brand; its Integration tab lists URLs that contain the brand ID.
 	 *
 	 * @param string $brand_id Brand UUID, or '' for the brand picker.
 	 */

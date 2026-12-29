@@ -282,7 +282,7 @@ final class ConnectionLaw extends Law
         $this->assertStringContainsString(\Hoolaha\Urls::terms(), $page, 'D1: the terms are linked.');
         $this->assertStringContainsString(\Hoolaha\Urls::privacy(), $page, 'D1: the privacy policy is linked.');
         $this->assertStringContainsString('name="hoolaha_brand_id"', $page, 'A6: the brand ID field exists.');
-        $this->assertStringContainsString(\Hoolaha\Urls::article_factory($this->brand), $page, 'A6: the screen links to where the brand ID is shown.');
+        $this->assertStringContainsString(\Hoolaha\Urls::brands(), $page, 'A6: the screen links to where the brand ID is shown.');
 
         if (! $keyed) {
             $this->assertStringNotContainsString('hoolaha_check_connection', $page, 'A3: no status controls without a key.');

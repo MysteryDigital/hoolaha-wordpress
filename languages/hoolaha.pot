@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T09:50:28+00:00\n"
+"POT-Creation-Date: 2026-12-29T15:39:08+00:00\n"
 "Project-Id-Version: Hoolaha 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hoolaha\n"
 "X-Domain: hoolaha\n"
@@ -673,14 +673,14 @@ msgstr ""
 msgid "Create an API key"
 msgstr ""
 
-#. translators: %s: link to the Hoolaha article factory page.
+#. translators: %s: link to the Hoolaha Brands page.
 #: src/Admin/class-settings.php:272
 #, php-format
-msgid "The brand whose articles this site imports and whose channels it shares to. %s"
+msgid "The brand whose articles this site imports and whose channels it shares to. To find its ID, open the brand in Hoolaha: the ID is the long code in the address bar after /brands/. %s"
 msgstr ""
 
 #: src/Admin/class-settings.php:273
-msgid "Find the brand ID in Hoolaha (Integration tab)"
+msgid "Open the Brands page in Hoolaha"
 msgstr ""
 
 #: src/Admin/class-settings.php:301
@@ -1130,34 +1130,34 @@ msgstr ""
 msgid "New articles are imported as drafts, at most 5 an hour, whatever the post status above. Nothing is published for you."
 msgstr ""
 
-#: src/Import/class-importer.php:126
+#: src/Import/class-importer.php:127
 msgid "The brand ID or the article is not valid."
 msgstr ""
 
-#: src/Import/class-importer.php:134
+#: src/Import/class-importer.php:135
 msgid "This article is being imported. Reload in a moment."
 msgstr ""
 
 #. translators: %s: article slug.
-#: src/Import/class-importer.php:164
+#: src/Import/class-importer.php:165
 #, php-format
 msgid "Importing the article \"%s\" failed"
 msgstr ""
 
 #. translators: %s: article title.
-#: src/Import/class-importer.php:219
+#: src/Import/class-importer.php:220
 #, php-format
 msgid "Importing \"%s\" failed"
 msgstr ""
 
 #. translators: 1: article title, 2: post status.
-#: src/Import/class-importer.php:253
+#: src/Import/class-importer.php:254
 #, php-format
 msgid "Imported \"%1$s\" as %2$s"
 msgstr ""
 
 #. translators: 1: article title, 2: post status.
-#: src/Import/class-importer.php:255
+#: src/Import/class-importer.php:256
 #, php-format
 msgid "Imported \"%1$s\" as %2$s."
 msgstr ""

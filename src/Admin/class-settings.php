@@ -268,9 +268,9 @@ class Settings {
 			esc_attr( $brand )
 		);
 		echo '<p class="description" id="hoolaha_brand_id_help">' . sprintf(
-			/* translators: %s: link to the Hoolaha article factory page. */
-			esc_html__( 'The brand whose articles this site imports and whose channels it shares to. %s', 'hoolaha' ),
-			'<a href="' . esc_url( Urls::article_factory( $brand ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Find the brand ID in Hoolaha (Integration tab)', 'hoolaha' ) . '</a>'
+			/* translators: %s: link to the Hoolaha Brands page. */
+			esc_html__( 'The brand whose articles this site imports and whose channels it shares to. To find its ID, open the brand in Hoolaha: the ID is the long code in the address bar after /brands/. %s', 'hoolaha' ),
+			'<a href="' . esc_url( Urls::brands() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the Brands page in Hoolaha', 'hoolaha' ) . '</a>'
 		) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Parts are escaped above.
 	}
 

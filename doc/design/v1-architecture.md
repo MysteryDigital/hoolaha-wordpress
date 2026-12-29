@@ -35,7 +35,7 @@ Connect may change `Admin\Settings`' constructor and the line that builds it (it
 | Class | File | Notes |
 |-------|------|-------|
 | `Hoolaha\Data` | `src/class-data.php` | Option names, meta keys, cron name as constants. `Data::options()` and `Data::post_meta()` drive uninstall. **Any new option or meta key must be added there.** |
-| `Hoolaha\Urls` | `src/class-urls.php` | `api_base()`, `signup()`, `terms()`, `privacy()`, `api_keys()`, `connections()`, `article_factory( $brand_id = '' )`, `home()`. The only place with host names. |
+| `Hoolaha\Urls` | `src/class-urls.php` | `api_base()`, `signup()`, `terms()`, `privacy()`, `api_keys()`, `connections()`, `brands()`, `article_factory( $brand_id = '' )`, `home()`. The only place with host names. |
 | `Hoolaha\Api\Transport` | `src/Api/interface-transport.php` | `request( string $method, string $path, ?array $json = null, array $headers = [] ): array`. Decoded JSON of a 2xx. Throws `Api_Exception`. Base URL and bearer key are added inside. |
 | `Hoolaha\Api\Api_Exception` | `src/Api/class-api-exception.php` | Reason constants `UNAUTHORIZED FORBIDDEN_SCOPE NOT_FOUND RATE_LIMITED QUOTA_EXCEEDED CONFLICT UNREACHABLE INVALID_RESPONSE REJECTED`. `from_response( int $status, string $error_code = '', array $details = [] )` maps status to reason. `reason() status() error_code() details() is_retryable() user_message()`. `user_message()` is translated and safe to print (still pass through `esc_html`). |
 | `Hoolaha\Api\Articles_Api` | `src/Api/interface-articles-api.php` | `list_articles( $brand_id )`, `get_article( $brand_id, $slug )`, `get_quota()`. Shapes in PHPDoc (`Article_Summary`, `Article`, `Quota`), snake_case keys. |

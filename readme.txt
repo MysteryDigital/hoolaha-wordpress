@@ -51,7 +51,7 @@ Yes. A free account at hoolaha.net gives you an API key. The plugin does nothing
 
 = Where do I find my brand ID? =
 
-In Hoolaha, open your brand's article factory and its Integration tab.
+In Hoolaha, open the Brands page and open your brand. The brand ID is the long code in the address bar after /brands/. You will be asked to log in again, because the link opens in a new tab.
 
 = Will it publish imported articles right away? =
 
