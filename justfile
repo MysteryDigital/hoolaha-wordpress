@@ -53,3 +53,18 @@ wp-test:
 # WordPress.org's Plugin Check on the plugin as it ships (Docker; needs network to fetch the checker). Always tears down.
 plugin-check:
     bash tests/wp/plugin-check.sh
+
+# Build hoolaha-<version>.zip for WordPress.org: the files .distignore keeps, in a folder named hoolaha.
+zip:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version=$(sed -n 's/^ \* Version: *//p' hoolaha.php | head -n1 | tr -d '[:space:]')
+    out="$PWD/hoolaha-$version.zip"
+    stage=$(mktemp -d)
+    trap 'rm -rf "$stage"' EXIT
+    mkdir "$stage/hoolaha"
+    rsync -a --exclude-from=.distignore ./ "$stage/hoolaha/"
+    rm -f "$out"
+    (cd "$stage" && zip -qr "$out" hoolaha)
+    echo "$out"
+    unzip -l "$out" | tail -n +4 | head -n -2 | awk '{print $4}'
