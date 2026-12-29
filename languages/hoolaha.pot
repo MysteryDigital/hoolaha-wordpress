@@ -1,5 +1,5 @@
 # Copyright (C) 2026 
-# This file is distributed under the MIT license.
+# This file is distributed under the MIT.
 msgid ""
 msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T19:04:39+00:00\n"
+"POT-Creation-Date: 2026-12-29T09:50:28+00:00\n"
 "Project-Id-Version: Hoolaha 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hoolaha\n"
 "X-Domain: hoolaha\n"
@@ -158,7 +158,7 @@ msgid "Wait a few minutes. If it keeps happening, ask your host to allow outgoin
 msgstr ""
 
 #: src/Activity/class-explain.php:137
-#: src/Admin/class-settings.php:317
+#: src/Admin/class-settings.php:326
 msgid "Hoolaha could not be reached"
 msgstr ""
 
@@ -470,7 +470,7 @@ msgstr ""
 
 #: src/Activity/class-log-screen.php:50
 #: src/Activity/class-log-screen.php:61
-#: src/Admin/class-settings.php:195
+#: src/Admin/class-settings.php:204
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -478,80 +478,80 @@ msgstr ""
 msgid "The log was cleared."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:80
+#: src/Activity/class-log-screen.php:83
 msgid "Hoolaha health"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:83
+#: src/Activity/class-log-screen.php:86
 msgid "Everything looks fine. No problem was found."
 msgstr ""
 
 #. translators: %d: number of findings.
-#: src/Activity/class-log-screen.php:86
+#: src/Activity/class-log-screen.php:89
 #, php-format
 msgid "%d thing needs your attention."
 msgid_plural "%d things need your attention."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Activity/class-log-screen.php:89
+#: src/Activity/class-log-screen.php:92
 msgid "Problem code:"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:90
+#: src/Activity/class-log-screen.php:93
 msgid "Why this happens"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:91
+#: src/Activity/class-log-screen.php:94
 msgid "What to do"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:102
-#: src/Activity/class-log-screen.php:107
+#: src/Activity/class-log-screen.php:105
+#: src/Activity/class-log-screen.php:110
 msgid "What happened"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:104
+#: src/Activity/class-log-screen.php:107
 msgid "Nothing has been imported or shared yet. Imports and shares appear here."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:107
+#: src/Activity/class-log-screen.php:110
 msgid "Hoolaha imports and shares"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:107
+#: src/Activity/class-log-screen.php:110
 msgid "When"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:107
+#: src/Activity/class-log-screen.php:110
 msgid "Result"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:107
+#: src/Activity/class-log-screen.php:110
 msgid "Problem code"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:120
+#: src/Activity/class-log-screen.php:123
 msgid "Bug report"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:120
+#: src/Activity/class-log-screen.php:123
 msgid "Show the bug report for support"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:121
+#: src/Activity/class-log-screen.php:124
 msgid "The report lists the versions of WordPress and PHP, the state of the connection, your non-secret Hoolaha settings, the Hoolaha tasks that are scheduled, the folder names of your active plugins, the problems found above and the latest log lines. It never contains your API key, email addresses or your site address. Nothing is sent anywhere. It is only text on this page."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:122
+#: src/Activity/class-log-screen.php:125
 msgid "Bug report text"
 msgstr ""
 
-#: src/Activity/class-log-screen.php:124
+#: src/Activity/class-log-screen.php:127
 msgid "If support asks for it, click the box, copy all the text and paste it into your message to support."
 msgstr ""
 
-#: src/Activity/class-log-screen.php:132
+#: src/Activity/class-log-screen.php:135
 msgid "Clear log"
 msgstr ""
 
@@ -591,172 +591,172 @@ msgstr ""
 msgid "How Hoolaha handles this data: %s"
 msgstr ""
 
-#: src/Admin/class-settings.php:118
+#: src/Admin/class-settings.php:127
 #: src/Admin/class-site-health.php:73
 msgid "API key"
 msgstr ""
 
-#: src/Admin/class-settings.php:119
+#: src/Admin/class-settings.php:128
 #: src/Admin/class-site-health.php:57
 msgid "Brand ID"
 msgstr ""
 
-#: src/Admin/class-settings.php:144
+#: src/Admin/class-settings.php:153
 msgid "The brand ID must look like 123e4567-e89b-12d3-a456-426614174000. The previous value was kept."
 msgstr ""
 
-#: src/Admin/class-settings.php:158
+#: src/Admin/class-settings.php:167
 msgid "No published articles were found for this brand ID. Check the ID in Hoolaha."
 msgstr ""
 
 #. translators: %d: number of articles.
-#: src/Admin/class-settings.php:161
+#: src/Admin/class-settings.php:170
 #, php-format
 msgid "Brand found: %d article is ready to import."
 msgid_plural "Brand found: %d articles are ready to import."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/class-settings.php:214
+#: src/Admin/class-settings.php:223
 msgid "What is sent to Hoolaha"
 msgstr ""
 
-#: src/Admin/class-settings.php:215
+#: src/Admin/class-settings.php:224
 msgid "Nothing is sent until you save an API key. After that, the plugin talks only to hoolaha.net, and only for the features you use:"
 msgstr ""
 
-#: src/Admin/class-settings.php:216
+#: src/Admin/class-settings.php:225
 msgid "Every request carries your API key."
 msgstr ""
 
-#: src/Admin/class-settings.php:217
+#: src/Admin/class-settings.php:226
 msgid "Importing articles: the brand ID, and the article you pick. Cover images are downloaded to your site from Hoolaha or, for stock covers, from Pexels (images.pexels.com)."
 msgstr ""
 
-#: src/Admin/class-settings.php:218
+#: src/Admin/class-settings.php:227
 msgid "Sharing posts: only for posts you publish with sharing on, the title, excerpt and link of the post (the link contains your site address)."
 msgstr ""
 
-#: src/Admin/class-settings.php:219
+#: src/Admin/class-settings.php:228
 msgid "No tracking and no analytics. Disconnecting stops all calls at once."
 msgstr ""
 
 #. translators: 1: link to the Hoolaha terms, 2: link to the Hoolaha privacy policy.
-#: src/Admin/class-settings.php:224
+#: src/Admin/class-settings.php:233
 #, php-format
 msgid "By saving a key you agree to the %1$s and the %2$s."
 msgstr ""
 
-#: src/Admin/class-settings.php:225
+#: src/Admin/class-settings.php:234
 msgid "Hoolaha terms"
 msgstr ""
 
-#: src/Admin/class-settings.php:226
+#: src/Admin/class-settings.php:235
 msgid "privacy policy"
 msgstr ""
 
-#: src/Admin/class-settings.php:236
+#: src/Admin/class-settings.php:245
 msgid "Set by the HOOLAHA_API_KEY constant in wp-config.php."
 msgstr ""
 
-#: src/Admin/class-settings.php:242
+#: src/Admin/class-settings.php:251
 msgid "Saved. Leave blank to keep."
 msgstr ""
 
 #. translators: %s: link to the Hoolaha API key page.
-#: src/Admin/class-settings.php:246
+#: src/Admin/class-settings.php:255
 #, php-format
 msgid "Create a key with the articlefactory scope to import articles and the publish scope to share posts. %s"
 msgstr ""
 
-#: src/Admin/class-settings.php:247
+#: src/Admin/class-settings.php:256
 msgid "Create an API key"
 msgstr ""
 
 #. translators: %s: link to the Hoolaha article factory page.
-#: src/Admin/class-settings.php:263
+#: src/Admin/class-settings.php:272
 #, php-format
 msgid "The brand whose articles this site imports and whose channels it shares to. %s"
 msgstr ""
 
-#: src/Admin/class-settings.php:264
+#: src/Admin/class-settings.php:273
 msgid "Find the brand ID in Hoolaha (Integration tab)"
 msgstr ""
 
-#: src/Admin/class-settings.php:292
+#: src/Admin/class-settings.php:301
 msgid "Deleting the plugin removes its settings, the API key and the connection data. Your posts, imported articles and media stay."
 msgstr ""
 
-#: src/Admin/class-settings.php:300
+#: src/Admin/class-settings.php:309
 msgid "Disconnected. Nothing is sent to Hoolaha any more."
 msgstr ""
 
-#: src/Admin/class-settings.php:301
+#: src/Admin/class-settings.php:310
 msgid "Connection checked."
 msgstr ""
 
-#: src/Admin/class-settings.php:302
+#: src/Admin/class-settings.php:311
 msgid "The key is set in wp-config.php. Remove HOOLAHA_API_KEY there to disconnect."
 msgstr ""
 
-#: src/Admin/class-settings.php:315
+#: src/Admin/class-settings.php:324
 msgid "Connected"
 msgstr ""
 
-#: src/Admin/class-settings.php:316
+#: src/Admin/class-settings.php:325
 msgid "Invalid or revoked key"
 msgstr ""
 
-#: src/Admin/class-settings.php:318
+#: src/Admin/class-settings.php:327
 msgid "Not checked yet"
 msgstr ""
 
-#: src/Admin/class-settings.php:320
+#: src/Admin/class-settings.php:329
 msgid "Working"
 msgstr ""
 
-#: src/Admin/class-settings.php:321
+#: src/Admin/class-settings.php:330
 msgid "Refused by Hoolaha. The key may lack the scope."
 msgstr ""
 
-#: src/Admin/class-settings.php:322
+#: src/Admin/class-settings.php:331
 msgid "Unknown"
 msgstr ""
 
-#: src/Admin/class-settings.php:329
+#: src/Admin/class-settings.php:350
 #: src/Admin/class-site-health.php:53
 msgid "Connection"
 msgstr ""
 
-#: src/Admin/class-settings.php:331
+#: src/Admin/class-settings.php:354
 msgid "Import articles (scope articlefactory):"
 msgstr ""
 
-#: src/Admin/class-settings.php:332
+#: src/Admin/class-settings.php:355
 msgid "Share posts (scope publish):"
 msgstr ""
 
-#: src/Admin/class-settings.php:334
+#: src/Admin/class-settings.php:363
 msgid "Check again"
 msgstr ""
 
-#: src/Admin/class-settings.php:336
+#: src/Admin/class-settings.php:365
 msgid "Disconnect"
 msgstr ""
 
-#: src/Admin/class-settings.php:343
+#: src/Admin/class-settings.php:373
 msgid "Hoolaha health: everything looks fine."
 msgstr ""
 
 #. translators: %d: number of findings.
-#: src/Admin/class-settings.php:346
+#: src/Admin/class-settings.php:376
 #, php-format
 msgid "Hoolaha health: %d thing needs your attention."
 msgid_plural "Hoolaha health: %d things need your attention."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/class-settings.php:348
+#: src/Admin/class-settings.php:378
 msgid "See details and the log"
 msgstr ""
 
@@ -948,7 +948,7 @@ msgid "Title"
 msgstr ""
 
 #: src/Import/class-articles-screen.php:248
-#: src/Import/class-import-settings.php:153
+#: src/Import/class-import-settings.php:162
 msgid "Published"
 msgstr ""
 
@@ -1046,87 +1046,87 @@ msgstr ""
 msgid "Automatic import stopped"
 msgstr ""
 
-#: src/Import/class-import-settings.php:41
+#: src/Import/class-import-settings.php:43
 msgid "Article import"
 msgstr ""
 
-#: src/Import/class-import-settings.php:43
+#: src/Import/class-import-settings.php:52
 msgid "Post status"
 msgstr ""
 
-#: src/Import/class-import-settings.php:44
+#: src/Import/class-import-settings.php:53
 msgid "Author"
 msgstr ""
 
-#: src/Import/class-import-settings.php:45
+#: src/Import/class-import-settings.php:54
 msgid "Category"
 msgstr ""
 
-#: src/Import/class-import-settings.php:46
+#: src/Import/class-import-settings.php:55
 msgid "Tags"
 msgstr ""
 
-#: src/Import/class-import-settings.php:47
+#: src/Import/class-import-settings.php:56
 msgid "AI disclosure"
 msgstr ""
 
-#: src/Import/class-import-settings.php:48
+#: src/Import/class-import-settings.php:57
 msgid "Disclosure text"
 msgstr ""
 
-#: src/Import/class-import-settings.php:49
+#: src/Import/class-import-settings.php:58
 msgid "Disclosure position"
 msgstr ""
 
-#: src/Import/class-import-settings.php:50
+#: src/Import/class-import-settings.php:59
 msgid "Automatic import"
 msgstr ""
 
-#: src/Import/class-import-settings.php:78
+#: src/Import/class-import-settings.php:87
 msgid "This article was written with the help of AI."
 msgstr ""
 
-#: src/Import/class-import-settings.php:151
+#: src/Import/class-import-settings.php:160
 msgid "Draft"
 msgstr ""
 
-#: src/Import/class-import-settings.php:152
+#: src/Import/class-import-settings.php:161
 msgid "Pending review"
 msgstr ""
 
-#: src/Import/class-import-settings.php:158
+#: src/Import/class-import-settings.php:167
 msgid "Imported articles are drafts unless you choose otherwise here."
 msgstr ""
 
-#: src/Import/class-import-settings.php:166
+#: src/Import/class-import-settings.php:175
 msgid "The user who imports"
 msgstr ""
 
-#: src/Import/class-import-settings.php:177
+#: src/Import/class-import-settings.php:186
 msgid "Site default"
 msgstr ""
 
-#: src/Import/class-import-settings.php:184
+#: src/Import/class-import-settings.php:193
 msgid "Separate tags with commas."
 msgstr ""
 
-#: src/Import/class-import-settings.php:188
+#: src/Import/class-import-settings.php:197
 msgid "Add a disclosure to imported articles"
 msgstr ""
 
-#: src/Import/class-import-settings.php:195
+#: src/Import/class-import-settings.php:204
 msgid "Top of the article"
 msgstr ""
 
-#: src/Import/class-import-settings.php:196
+#: src/Import/class-import-settings.php:205
 msgid "Bottom of the article"
 msgstr ""
 
-#: src/Import/class-import-settings.php:201
+#: src/Import/class-import-settings.php:210
 msgid "Check for new articles every hour"
 msgstr ""
 
-#: src/Import/class-import-settings.php:202
+#: src/Import/class-import-settings.php:211
 msgid "New articles are imported as drafts, at most 5 an hour, whatever the post status above. Nothing is published for you."
 msgstr ""
 
@@ -1360,53 +1360,53 @@ msgstr ""
 msgid "Sharing \"%s\" will be tried again shortly."
 msgstr ""
 
-#: src/Share/class-share-settings.php:70
+#: src/Share/class-share-settings.php:72
 msgid "Share posts"
 msgstr ""
 
-#: src/Share/class-share-settings.php:71
-#: src/Share/class-share-settings.php:265
+#: src/Share/class-share-settings.php:80
+#: src/Share/class-share-settings.php:274
 msgid "Default channels"
 msgstr ""
 
-#: src/Share/class-share-settings.php:72
-#: src/Share/class-share-settings.php:282
+#: src/Share/class-share-settings.php:81
+#: src/Share/class-share-settings.php:291
 msgid "Post types to share"
 msgstr ""
 
-#: src/Share/class-share-settings.php:73
-#: src/Share/class-share-settings.php:298
+#: src/Share/class-share-settings.php:82
+#: src/Share/class-share-settings.php:307
 msgid "Categories to share"
 msgstr ""
 
-#: src/Share/class-share-settings.php:74
+#: src/Share/class-share-settings.php:83
 msgid "Approval"
 msgstr ""
 
-#: src/Share/class-share-settings.php:246
+#: src/Share/class-share-settings.php:255
 msgid "Connect Hoolaha with a key that has the publish scope to share posts."
 msgstr ""
 
-#: src/Share/class-share-settings.php:258
+#: src/Share/class-share-settings.php:267
 msgid "No channel is connected for this brand yet."
 msgstr ""
 
-#: src/Share/class-share-settings.php:260
+#: src/Share/class-share-settings.php:269
 msgid "Connect a channel on Hoolaha"
 msgstr ""
 
-#: src/Share/class-share-settings.php:276
+#: src/Share/class-share-settings.php:285
 msgid "New posts are shared to these channels when they are first published. Leave all unchecked to turn sharing off."
 msgstr ""
 
-#: src/Share/class-share-settings.php:308
+#: src/Share/class-share-settings.php:317
 msgid "Only posts in these categories are shared. Leave all unchecked to share every category."
 msgstr ""
 
-#: src/Share/class-share-settings.php:317
+#: src/Share/class-share-settings.php:326
 msgid "Require approval before sharing"
 msgstr ""
 
-#: src/Share/class-share-settings.php:318
+#: src/Share/class-share-settings.php:327
 msgid "A published post waits until someone approves it in the Hoolaha box of the post editor. Nothing is sent before that."
 msgstr ""
