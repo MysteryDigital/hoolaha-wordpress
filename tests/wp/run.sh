@@ -9,6 +9,14 @@ export HOOLAHA_WP_PORT="${HOOLAHA_WP_PORT:-8089}"
 BASE="http://localhost:${HOOLAHA_WP_PORT}"
 KEY='hk_live_wptest_secretkey_ABCD1234'
 TMP="$(mktemp -d)"
+# HOOLAHA_PHP_HEADER=8.2 runs the plugin on an older PHP than its header allows: WordPress would refuse to
+# activate it, so the container gets a copy whose "Requires PHP" is lowered. The code itself is untouched.
+if [ -n "${HOOLAHA_PHP_HEADER:-}" ]; then
+	export HOOLAHA_PLUGIN_DIR="$TMP/plugin"
+	mkdir "$HOOLAHA_PLUGIN_DIR"
+	tar --exclude=.git --exclude=vendor -cf - . | tar -C "$HOOLAHA_PLUGIN_DIR" -xf -
+	sed -i "s/^ \* Requires PHP: .*/ * Requires PHP:      ${HOOLAHA_PHP_HEADER}/" "$HOOLAHA_PLUGIN_DIR/hoolaha.php"
+fi
 PASS=0
 FAIL=0
 

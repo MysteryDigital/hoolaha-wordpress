@@ -98,7 +98,7 @@ trait Users
         $user->user_pass = '$P$B' . md5("pass{$id}");
         $role = $u['roles'][$this->blog->id] ?? null;
         $user->roles = $role === null ? [] : [$role];
-        $user->allcaps = array_fill_keys(self::ROLE_CAPS[$role] ?? [], true);
+        $user->allcaps = array_fill_keys($role === null ? [] : (self::ROLE_CAPS[$role] ?? []), true);
         return $user;
     }
 
