@@ -13,14 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php: ["8.3", "8.4"]
+        php: ["8.3", "8.4", "8.5", "8.6"]
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           tools: composer
-      - run: composer install --no-interaction --prefer-dist
+      # composer.json names the published floor; older versions install the same dev tools with it ignored.
+      - run: composer install --no-interaction --prefer-dist --ignore-platform-req=php
       - run: composer lint
       - run: composer analyse
       - run: composer test
@@ -33,3 +34,30 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash tests/wp/run.sh
+
+  # What WordPress.org's reviewers run, on the files that ship.
+  plugin-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tests/wp/plugin-check.sh
+
+  # The oldest PHP the code still runs on: the dev tools need 8.3, so this checks syntax and the plugin itself.
+  php-floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer
+      - run: composer install --no-interaction --prefer-dist --ignore-platform-reqs
+      - run: composer lint
+      - run: find hoolaha.php uninstall.php src -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
+      - run: bash tests/wp/run.sh
+        env:
+          HOOLAHA_PHP_HEADER: "8.2"
+          WP_IMAGE: wordpress:7-php8.2-apache
+          WP_CLI_IMAGE: wordpress:cli-php8.2

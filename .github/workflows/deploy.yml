@@ -1,0 +1,35 @@
+name: Deploy to WordPress.org
+
+# Runs when a version tag such as 0.1.0 is pushed. Needs the repository secrets SVN_USERNAME and SVN_PASSWORD
+# (your WordPress.org login). The files shipped are the ones .distignore keeps.
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # A tag that disagrees with the plugin would publish the wrong version.
+      - name: Check the tag matches the plugin version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          header=$(sed -n 's/^ \* Version: *//p' hoolaha.php | head -n1 | tr -d '[:space:]')
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt | head -n1 | tr -d '[:space:]')
+          const=$(sed -n "s/^define( 'HOOLAHA_VERSION', '\(.*\)' );/\1/p" hoolaha.php | head -n1)
+          echo "tag=$tag header=$header stable=$stable constant=$const"
+          [ "$tag" = "$header" ] && [ "$tag" = "$stable" ] && [ "$tag" = "$const" ]
+
+      - name: Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: hoolaha

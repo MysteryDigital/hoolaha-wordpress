@@ -49,3 +49,7 @@ shell: build
 # Run the plugin in real WordPress (Docker Compose: WordPress, MariaDB, WP-CLI). Always tears down.
 wp-test:
     bash tests/wp/run.sh
+
+# WordPress.org's Plugin Check on the plugin as it ships (Docker; needs network to fetch the checker). Always tears down.
+plugin-check:
+    bash tests/wp/plugin-check.sh
