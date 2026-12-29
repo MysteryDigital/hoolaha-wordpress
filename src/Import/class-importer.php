@@ -92,6 +92,7 @@ class Importer {
 				'orderby'          => 'ID',
 				'order'            => 'ASC',
 				'no_found_rows'    => true,
+				// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Other plugins must not hide posts here: a hidden post would be imported twice.
 				'suppress_filters' => true,
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Dedup lookup by design, small result set.
 				'meta_query'       => $meta,

@@ -9,6 +9,8 @@ namespace Hoolaha\Api;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception messages are fixed codes and are never printed raw; Activity\Explain writes the text people read.
+
 /**
  * Maps Hoolaha JSON (camelCase) to the snake_case arrays of Articles_Api.
  */

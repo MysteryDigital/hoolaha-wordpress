@@ -18,3 +18,8 @@ justfile
 .codacy.yml
 .phpunit.result.cache
 phpunit.xml.dist
+laws
+doc
+phpunit.laws.xml.dist
+README.md
+vendor

@@ -12,6 +12,8 @@ use Hoolaha\Urls;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception messages are fixed codes and are never printed raw; Activity\Explain writes the text people read.
+
 /**
  * Sends authenticated JSON requests to Urls::api_base().
  */
@@ -90,7 +92,7 @@ class Wp_Transport implements Transport {
 		}
 
 		// A JSON list is not an object; the callers validate the fields they need.
-		if ( ! is_array( $decoded ) || ( array_is_list( $decoded ) && array() !== $decoded ) ) {
+		if ( ! is_array( $decoded ) || ( array() !== $decoded && array_keys( $decoded ) === range( 0, count( $decoded ) - 1 ) ) ) {
 			$this->log( $method, $path, $status, 'invalid_json' );
 			throw new Api_Exception( Api_Exception::INVALID_RESPONSE, $status );
 		}
