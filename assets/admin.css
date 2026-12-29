@@ -1,0 +1,133 @@
+/* Hoolaha admin screens. Scoped to .hoolaha-admin; colours follow the user's admin colour scheme. */
+.hoolaha-admin {
+	--hoolaha-accent: var(--wp-admin-theme-color, #2271b1);
+	--hoolaha-border: #dcdcde;
+	--hoolaha-radius: 8px;
+	--hoolaha-gap: 16px;
+	max-inline-size: 880px;
+}
+
+.hoolaha-admin > h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-block: 8px var(--hoolaha-gap);
+	padding-block-end: 12px;
+	border-block-end: 3px solid var(--hoolaha-accent);
+}
+
+/* Cards */
+.hoolaha-admin .hoolaha-card {
+	margin-block: var(--hoolaha-gap);
+	padding: 8px 24px 20px;
+	background: #fff;
+	border: 1px solid var(--hoolaha-border);
+	border-radius: var(--hoolaha-radius);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+.hoolaha-admin .hoolaha-card > h2 {
+	margin-block: 16px 8px;
+	padding: 0;
+	font-size: 1.15rem;
+}
+
+.hoolaha-admin .hoolaha-card .form-table {
+	margin-block-start: 0;
+}
+
+.hoolaha-admin .hoolaha-card .form-table th {
+	inline-size: 160px;
+}
+
+.hoolaha-admin .hoolaha-finding {
+	margin-block: 12px;
+	padding: 4px 16px 8px;
+	background: #f6f7f7;
+	border-inline-start: 4px solid var(--hoolaha-border);
+	border-radius: 4px;
+}
+
+.hoolaha-admin .hoolaha-finding--problem { border-inline-start-color: #d63638; }
+.hoolaha-admin .hoolaha-finding--warning { border-inline-start-color: #dba617; }
+.hoolaha-admin .hoolaha-finding h3 { margin-block: 12px 4px; }
+
+/* Status pills: a word, never colour alone */
+.hoolaha-admin .hoolaha-pill {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.7;
+	white-space: nowrap;
+}
+
+.hoolaha-admin .hoolaha-pill--ok { background: #e6f4ea; color: #0a5c1f; }
+.hoolaha-admin .hoolaha-pill--warning { background: #fcf3d6; color: #6e4b00; }
+.hoolaha-admin .hoolaha-pill--problem { background: #fbe6e6; color: #8a1f1f; }
+
+.hoolaha-admin .hoolaha-features {
+	margin: 0 0 var(--hoolaha-gap);
+	padding: 0;
+	list-style: none;
+}
+
+.hoolaha-admin .hoolaha-features li {
+	margin-block: 8px;
+}
+
+.hoolaha-admin .hoolaha-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.hoolaha-admin .hoolaha-inline,
+.hoolaha-admin .hoolaha-actions form {
+	display: inline-block;
+	margin: 0;
+}
+
+/* Tables: scroll sideways inside the card instead of breaking the page */
+.hoolaha-admin .hoolaha-table {
+	overflow-x: auto;
+	max-inline-size: 100%;
+}
+
+.hoolaha-admin .hoolaha-table:focus-visible {
+	outline: 2px solid var(--hoolaha-accent);
+	outline-offset: 2px;
+}
+
+.hoolaha-admin .widefat td,
+.hoolaha-admin .widefat th {
+	vertical-align: middle;
+}
+
+.hoolaha-admin .widefat thead th,
+.hoolaha-admin .widefat thead td {
+	font-weight: 600;
+}
+
+.hoolaha-admin textarea.code {
+	font-size: 12px;
+}
+
+.hoolaha-admin details > summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+@media (max-width: 782px) {
+	.hoolaha-admin .hoolaha-card { padding-inline: 16px; }
+	.hoolaha-admin .hoolaha-card .form-table th { inline-size: auto; }
+}
+
+@media (forced-colors: active) {
+	.hoolaha-admin .hoolaha-card,
+	.hoolaha-admin .hoolaha-pill,
+	.hoolaha-admin .hoolaha-finding { border: 1px solid CanvasText; }
+}

@@ -32,6 +32,7 @@ final class LogScreenTest extends TestCase {
 				'esc_attr'            => static fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES ),
 				'esc_url'             => static fn( $v ) => $v,
 				'esc_html__'          => static fn( $v ) => $v,
+				'esc_attr__'          => static fn( $v ) => $v,
 				'__'                  => static fn( $v ) => $v,
 				'_n'                  => static fn( $one, $many, $n ) => 1 === $n ? $one : $many,
 				'sanitize_text_field' => static fn( $v ) => trim( (string) preg_replace( '/<[^>]*>/', '', (string) $v ) ),
@@ -94,7 +95,7 @@ final class LogScreenTest extends TestCase {
 			)
 		);
 		$this->assertStringContainsString( '1 thing needs your attention.', $html );
-		foreach ( array( 'No brand is chosen', '<strong>Problem</strong>', 'Why this happens', 'Because.', 'What to do', 'Do this.', '<code>brand_missing</code>' ) as $needle ) {
+		foreach ( array( 'No brand is chosen', '>Problem</span>', 'Why this happens', 'Because.', 'What to do', 'Do this.', '<code>brand_missing</code>' ) as $needle ) {
 			$this->assertStringContainsString( $needle, $html );
 		}
 		$this->assertStringNotContainsString( 'Everything looks fine', $html );
@@ -141,7 +142,7 @@ final class LogScreenTest extends TestCase {
 				'code'    => 'unreachable',
 			),
 		);
-		$this->assertStringContainsString( '<tr><td>T5</td><td>Warning</td><td>Sharing failed.</td><td><code>unreachable</code></td></tr>', $this->html( $this->screen() ) );
+		$this->assertStringContainsString( '<tr><td>T5</td><td><span class="hoolaha-pill hoolaha-pill--warning">Warning</span></td><td>Sharing failed.</td><td><code>unreachable</code></td></tr>', $this->html( $this->screen() ) );
 	}
 
 	public function test_the_bug_report_is_a_read_only_text_box_that_says_nothing_is_sent_and_nothing_uploads(): void {

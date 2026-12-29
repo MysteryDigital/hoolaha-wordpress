@@ -60,19 +60,22 @@ class Log_Screen {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'hoolaha' ), '', array( 'response' => 403 ) );
 		}
-		echo '<div class="wrap"><h1>' . esc_html__( 'Hoolaha activity', 'hoolaha' ) . '</h1>';
+		echo '<div class="wrap hoolaha-admin"><h1>' . esc_html__( 'Hoolaha activity', 'hoolaha' ) . '</h1>';
 		// A fixed word from the query, never printed back.
 		if ( isset( $_GET['hoolaha_notice'] ) && 'cleared' === $_GET['hoolaha_notice'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only message selector.
 			echo '<div class="notice notice-info is-dismissible" role="status"><p>' . esc_html__( 'The log was cleared.', 'hoolaha' ) . '</p></div>';
 		}
+		echo '<div class="hoolaha-card">';
 		$this->render_health();
+		echo '</div><div class="hoolaha-card">';
 		$entries = Log::recent( 100 );
 		$this->render_log( $entries );
-		$this->render_report();
 		if ( array() !== $entries ) {
 			$this->render_clear();
 		}
-		echo '</div>';
+		echo '</div><div class="hoolaha-card">';
+		$this->render_report();
+		echo '</div></div>';
 	}
 
 	/** The health panel: one status line, or one card per finding. */
@@ -85,8 +88,8 @@ class Log_Screen {
 		}
 		echo '<p role="status">' . esc_html( sprintf( /* translators: %d: number of findings. */ _n( '%d thing needs your attention.', '%d things need your attention.', count( $findings ), 'hoolaha' ), count( $findings ) ) ) . '</p>';
 		foreach ( $findings as $finding ) {
-			echo '<div class="card" style="max-width:none"><h3>' . esc_html( $finding['title'] ) . '</h3>';
-			echo '<p><strong>' . esc_html( Explain::level_label( $finding['level'] ) ) . '</strong> &middot; ' . esc_html__( 'Problem code:', 'hoolaha' ) . ' <code>' . esc_html( $finding['code'] ) . '</code></p>';
+			echo '<div class="hoolaha-finding hoolaha-finding--' . esc_attr( $finding['level'] ) . '"><h3>' . esc_html( $finding['title'] ) . '</h3>';
+			echo '<p><span class="hoolaha-pill hoolaha-pill--' . esc_attr( $finding['level'] ) . '">' . esc_html( Explain::level_label( $finding['level'] ) ) . '</span> ' . esc_html__( 'Problem code:', 'hoolaha' ) . ' <code>' . esc_html( $finding['code'] ) . '</code></p>';
 			echo '<p><strong>' . esc_html__( 'Why this happens', 'hoolaha' ) . '</strong><br />' . esc_html( $finding['cause'] ) . '</p>';
 			echo '<p><strong>' . esc_html__( 'What to do', 'hoolaha' ) . '</strong><br />' . esc_html( $finding['fix'] ) . '</p></div>';
 		}
@@ -104,15 +107,15 @@ class Log_Screen {
 			echo '<p>' . esc_html__( 'Nothing has been imported or shared yet. Imports and shares appear here.', 'hoolaha' ) . '</p>';
 			return;
 		}
-		echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Hoolaha imports and shares', 'hoolaha' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'When', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Result', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'What happened', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Problem code', 'hoolaha' ) . '</th></tr></thead><tbody>';
+		echo '<div class="hoolaha-table" role="region" tabindex="0" aria-label="' . esc_attr__( 'Hoolaha imports and shares', 'hoolaha' ) . '"><table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Hoolaha imports and shares', 'hoolaha' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'When', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Result', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'What happened', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Problem code', 'hoolaha' ) . '</th></tr></thead><tbody>';
 		$format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 		foreach ( $entries as $entry ) {
 			echo '<tr><td>' . esc_html( (string) wp_date( $format, $entry['time'] ) ) . '</td>';
-			echo '<td>' . esc_html( Explain::level_label( $entry['level'] ) ) . '</td>';
+			echo '<td><span class="hoolaha-pill hoolaha-pill--' . esc_attr( $entry['level'] ) . '">' . esc_html( Explain::level_label( $entry['level'] ) ) . '</span></td>';
 			echo '<td>' . esc_html( $entry['message'] ) . '</td>';
 			echo '<td>' . ( '' === $entry['code'] ? '' : '<code>' . esc_html( $entry['code'] ) . '</code>' ) . '</td></tr>';
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div>';
 	}
 
 	/** The report in a read-only box. No button sends it (F5). */
@@ -126,7 +129,7 @@ class Log_Screen {
 
 	/** The one button: empty the log. */
 	private function render_clear(): void {
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:1em">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="hoolaha-inline">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::CLEAR ) . '" />';
 		wp_nonce_field( self::CLEAR );
 		submit_button( __( 'Clear log', 'hoolaha' ), 'secondary', '', false );

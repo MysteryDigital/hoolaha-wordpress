@@ -67,7 +67,16 @@ class Share_Settings {
 				),
 			)
 		);
-		add_settings_section( 'hoolaha_share', __( 'Share posts', 'hoolaha' ), '__return_false', 'hoolaha' );
+		add_settings_section(
+			'hoolaha_share',
+			__( 'Share posts', 'hoolaha' ),
+			'__return_false',
+			'hoolaha',
+			array(
+				'before_section' => '<div class="hoolaha-card">',
+				'after_section'  => '</div>',
+			)
+		);
 		add_settings_field( 'hoolaha_share_platforms', __( 'Default channels', 'hoolaha' ), array( $this, 'render_field' ), 'hoolaha', 'hoolaha_share' );
 		add_settings_field( 'hoolaha_share_types', __( 'Post types to share', 'hoolaha' ), array( $this, 'render_types' ), 'hoolaha', 'hoolaha_share' );
 		add_settings_field( 'hoolaha_share_categories', __( 'Categories to share', 'hoolaha' ), array( $this, 'render_categories' ), 'hoolaha', 'hoolaha_share' );

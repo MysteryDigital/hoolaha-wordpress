@@ -114,7 +114,16 @@ class Settings {
 			)
 		);
 
-		add_settings_section( 'hoolaha_main', '', array( $this, 'render_disclosure' ), self::SLUG );
+		add_settings_section(
+			'hoolaha_main',
+			'',
+			array( $this, 'render_disclosure' ),
+			self::SLUG,
+			array(
+				'before_section' => '<div class="hoolaha-card">',
+				'after_section'  => '</div>',
+			)
+		);
 		add_settings_field( self::OPTION_KEY, __( 'API key', 'hoolaha' ), array( $this, 'render_key_field' ), self::SLUG, 'hoolaha_main', array( 'label_for' => self::OPTION_KEY ) );
 		add_settings_field( Data::OPTION_BRAND_ID, __( 'Brand ID', 'hoolaha' ), array( $this, 'render_brand_field' ), self::SLUG, 'hoolaha_main', array( 'label_for' => Data::OPTION_BRAND_ID ) );
 	}
@@ -276,7 +285,7 @@ class Settings {
 			$this->status->check();
 		}
 
-		echo '<div class="wrap"><h1>' . esc_html( get_admin_page_title() ) . '</h1>';
+		echo '<div class="wrap hoolaha-admin"><h1>' . esc_html( get_admin_page_title() ) . '</h1>';
 		$this->render_notice();
 		if ( $this->credentials->has_key() ) {
 			$this->render_status();
@@ -326,15 +335,36 @@ class Settings {
 			'unknown' => $maybe,
 		);
 
-		echo '<h2>' . esc_html__( 'Connection', 'hoolaha' ) . '</h2>';
-		echo '<p role="status"><strong>' . esc_html( $states[ $this->status->state() ] ?? $states[ Connection_Status::NONE ] ) . '</strong></p><ul class="ul-disc">';
-		echo '<li>' . esc_html__( 'Import articles (scope articlefactory):', 'hoolaha' ) . ' ' . esc_html( $label[ $this->status->feature( 'articles' ) ] ?? $maybe ) . '</li>';
-		echo '<li>' . esc_html__( 'Share posts (scope publish):', 'hoolaha' ) . ' ' . esc_html( $label[ $this->status->feature( 'share' ) ] ?? $maybe ) . '</li></ul>';
+		$state = $this->status->state();
+		$tone  = array(
+			Connection_Status::CONNECTED    => 'ok',
+			Connection_Status::UNAUTHORIZED => 'problem',
+			Connection_Status::UNREACHABLE  => 'warning',
+		);
+		$dot   = array(
+			'ok'      => 'ok',
+			'denied'  => 'problem',
+			'unknown' => 'neutral',
+		);
+
+		echo '<div class="hoolaha-card"><h2>' . esc_html__( 'Connection', 'hoolaha' ) . '</h2>';
+		echo '<p role="status"><span class="hoolaha-pill hoolaha-pill--' . esc_attr( $tone[ $state ] ?? 'neutral' ) . '"><strong>' . esc_html( $states[ $state ] ?? $states[ Connection_Status::NONE ] ) . '</strong></span></p><ul class="hoolaha-features">';
+		foreach (
+			array(
+				'articles' => __( 'Import articles (scope articlefactory):', 'hoolaha' ),
+				'share'    => __( 'Share posts (scope publish):', 'hoolaha' ),
+			) as $feature => $title
+		) {
+			$result = $this->status->feature( $feature );
+			echo '<li>' . esc_html( $title ) . ' <span class="hoolaha-pill hoolaha-pill--' . esc_attr( $dot[ $result ] ?? 'neutral' ) . '">' . esc_html( $label[ $result ] ?? $maybe ) . '</span></li>';
+		}
+		echo '</ul><div class="hoolaha-actions">';
 
 		$this->action_form( 'hoolaha_check_connection', __( 'Check again', 'hoolaha' ), false );
 		if ( ! $this->credentials->is_locked() ) {
 			$this->action_form( 'hoolaha_disconnect', __( 'Disconnect', 'hoolaha' ), true );
 		}
+		echo '</div></div>';
 	}
 
 	/** One line with the number of findings and a link to the full panel. */
@@ -356,7 +386,7 @@ class Settings {
 	 * @param bool   $danger Style as a delete button.
 	 */
 	private function action_form( string $action, string $label, bool $danger ): void {
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin-right:8px">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( $action ) . '" />';
 		wp_nonce_field( $action );
 		submit_button( $label, $danger ? 'delete' : 'secondary', '', false );

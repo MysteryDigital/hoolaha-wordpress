@@ -14,7 +14,7 @@ final class Health_Page
      */
     public static function cards(string $html): array
     {
-        preg_match_all('#<div class="card"[^>]*><h3>(.*?)</h3><p><strong>(.*?)</strong> &middot; [^<]*<code>(.*?)</code></p><p><strong>Why this happens</strong><br />(.*?)</p><p><strong>What to do</strong><br />(.*?)</p></div>#s', $html, $m, PREG_SET_ORDER);
+        preg_match_all('#<div class="hoolaha-finding[^"]*"><h3>(.*?)</h3><p><span class="hoolaha-pill[^"]*">(.*?)</span> [^<]*<code>(.*?)</code></p><p><strong>Why this happens</strong><br />(.*?)</p><p><strong>What to do</strong><br />(.*?)</p></div>#s', $html, $m, PREG_SET_ORDER);
 
         return array_map(static fn (array $c): array => [
             'title' => self::text($c[1]),
@@ -36,7 +36,7 @@ final class Health_Page
      */
     public static function rows(string $html): array
     {
-        preg_match_all('#<tr><td>[^<]*</td><td>(.*?)</td><td>(.*?)</td><td>(?:<code>(.*?)</code>)?</td></tr>#s', $html, $m, PREG_SET_ORDER);
+        preg_match_all('#<tr><td>[^<]*</td><td><span class="hoolaha-pill[^"]*">(.*?)</span></td><td>(.*?)</td><td>(?:<code>(.*?)</code>)?</td></tr>#s', $html, $m, PREG_SET_ORDER);
 
         return array_map(static fn (array $r): array => ['level' => self::text($r[1]), 'message' => self::text($r[2]), 'code' => self::text($r[3] ?? '')], $m);
     }

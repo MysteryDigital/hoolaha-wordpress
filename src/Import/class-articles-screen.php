@@ -177,7 +177,7 @@ class Articles_Screen {
 			wp_die( esc_html__( 'You are not allowed to import articles.', 'hoolaha' ), '', array( 'response' => 403 ) );
 		}
 
-		echo '<div class="wrap"><h1>' . esc_html__( 'Hoolaha articles', 'hoolaha' ) . '</h1>';
+		echo '<div class="wrap hoolaha-admin"><h1>' . esc_html__( 'Hoolaha articles', 'hoolaha' ) . '</h1>';
 
 		$key = 'hoolaha_import_error_' . get_current_user_id();
 		$err = get_transient( $key );
@@ -245,11 +245,11 @@ class Articles_Screen {
 		submit_button( __( 'Import selected', 'hoolaha' ), 'secondary', 'submit', false );
 		/* translators: %d: most articles per bulk import. */
 		echo ' <span class="description">' . esc_html( sprintf( __( 'Up to %d at a time. Articles you already imported are left as they are.', 'hoolaha' ), self::BULK_MAX ) ) . '</span></form>';
-		echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Articles from Hoolaha', 'hoolaha' ) . '</caption><thead><tr><td class="check-column"></td><th scope="col">' . esc_html__( 'Title', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Published', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Status', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Action', 'hoolaha' ) . '</th></tr></thead><tbody>';
+		echo '<div class="hoolaha-table" role="region" tabindex="0" aria-label="' . esc_attr__( 'Articles from Hoolaha', 'hoolaha' ) . '"><table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Articles from Hoolaha', 'hoolaha' ) . '</caption><thead><tr><td class="check-column"></td><th scope="col">' . esc_html__( 'Title', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Published', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Status', 'hoolaha' ) . '</th><th scope="col">' . esc_html__( 'Action', 'hoolaha' ) . '</th></tr></thead><tbody>';
 		foreach ( $articles as $article ) {
 			$this->row( $article, $posts[ $article['slug'] ] ?? array() );
 		}
-		echo '</tbody></table></div>';
+		echo '</tbody></table></div></div>';
 	}
 
 	/** The per-article result of the last bulk import, shown once. */
@@ -391,7 +391,7 @@ class Articles_Screen {
 			echo '<a href="' . esc_url( (string) get_edit_post_link( $posts[0], 'raw' ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Edit imported post: %s', 'hoolaha' ), $article['title'] ) ) . '">' . esc_html__( 'Edit imported post', 'hoolaha' ) . '</a> ';
 		}
 		if ( ! $posts || $newer ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="hoolaha-inline">';
 			wp_nonce_field( self::ACTION );
 			echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="slug" value="' . esc_attr( $article['slug'] ) . '" />';
 			if ( $newer ) {

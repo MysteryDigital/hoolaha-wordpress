@@ -38,7 +38,16 @@ class Import_Settings {
 				'default'           => self::defaults(),
 			)
 		);
-		add_settings_section( 'hoolaha_import', __( 'Article import', 'hoolaha' ), '__return_false', self::PAGE );
+		add_settings_section(
+			'hoolaha_import',
+			__( 'Article import', 'hoolaha' ),
+			'__return_false',
+			self::PAGE,
+			array(
+				'before_section' => '<div class="hoolaha-card">',
+				'after_section'  => '</div>',
+			)
+		);
 		foreach ( array(
 			'status'              => __( 'Post status', 'hoolaha' ),
 			'author'              => __( 'Author', 'hoolaha' ),

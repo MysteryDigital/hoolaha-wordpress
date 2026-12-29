@@ -28,6 +28,7 @@ class Plugin {
 			$keys = new Connection\Key_Store( $credentials );
 			( new Admin\Settings( $credentials, $keys, $status, $articles ) )->register();
 			( new Admin\Notices( $status ) )->register();
+			( new Admin\Assets() )->register();
 			( new Admin\Site_Health( $credentials, $status ) )->register();
 			( new Admin\Privacy_Policy() )->register();
 			$diagnostics = new Activity\Diagnostics( $credentials, $status );

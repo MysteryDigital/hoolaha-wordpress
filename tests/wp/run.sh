@@ -311,7 +311,7 @@ get "$ADMIN" '/wp-admin/tools.php?page=hoolaha-activity'
 eq 'activity screen: 200' 200 "$STATUS"
 has 'the health panel shows the refused key' "$BODY" '<code>unauthorized</code>'
 has 'in plain words' "$BODY" 'Hoolaha does not accept your connection key'
-has 'the level is a word' "$BODY" '<strong>Problem</strong>'
+has 'the level is a word' "$BODY" '>Problem</span>'
 has 'the bug report box is there' "$BODY" 'id="hoolaha-bug-report"'
 has 'it is read-only' "$BODY" 'readonly'
 has 'the screen says nothing is sent' "$BODY" 'Nothing is sent anywhere'
